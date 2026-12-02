@@ -15,6 +15,7 @@ Usage:
 
 import argparse
 import math
+import os
 
 import openmc
 import openmc.model
@@ -100,8 +101,16 @@ def make_homogenised_compact(mats):
         fractions.append(shell * p.PACKING_FRACTION)
     fractions.append(1.0 - p.PACKING_FRACTION)
 
-    components = [mats[k] for k in layer_keys] + [mats["matrix"]]
+    # OpenMC cannot mix materials that carry S(alpha, beta) tables, so
+    # mix copies without them and give the mixture graphite scattering.
+    # This applies graphite binding to all carbon, SiC carbon included.
+    components = []
+    for k in layer_keys + ["matrix"]:
+        bare = mats[k].clone()
+        bare._sab = []
+        components.append(bare)
     homog = openmc.Material.mix_materials(components, fractions, "vo")
+    homog.add_s_alpha_beta("c_Graphite")
     homog.name = "homogenised compact"
     homog.temperature = p.FUEL_TEMPERATURE
     return homog
@@ -125,11 +134,15 @@ def make_compact_universe(mats, homogenised):
         trisos = [openmc.model.TRISO(p.TRISO_OUTER_RADIUS, triso_univ, c)
                   for c in centres]
 
+        # Lattice box padded by one particle radius so no particle
+        # pokes outside it.
         shape = (4, 4, 2)
-        lower_left = (-p.COMPACT_RADIUS, -p.COMPACT_RADIUS, -half_height)
-        pitch = (2 * p.COMPACT_RADIUS / shape[0],
-                 2 * p.COMPACT_RADIUS / shape[1],
-                 p.UNIT_CELL_HEIGHT / shape[2])
+        pad = p.TRISO_OUTER_RADIUS
+        lower_left = (-p.COMPACT_RADIUS - pad, -p.COMPACT_RADIUS - pad,
+                      -half_height - pad)
+        pitch = (2 * (p.COMPACT_RADIUS + pad) / shape[0],
+                 2 * (p.COMPACT_RADIUS + pad) / shape[1],
+                 2 * (half_height + pad) / shape[2])
         fill = openmc.model.create_triso_lattice(
             trisos, lower_left, pitch, shape, mats["matrix"])
         fill.outer = openmc.Universe(
@@ -167,9 +180,10 @@ def build_model(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT,
         x0 = p.LATTICE_PITCH * math.cos(angle)
         y0 = p.LATTICE_PITCH * math.sin(angle)
         hole = openmc.ZCylinder(x0=x0, y0=y0, r=p.FUEL_HOLE_RADIUS)
-        cells.append(openmc.Cell(name=f"fuel hole {i}", fill=compact_univ,
-                                 region=-hole & bounds,
-                                 translation=(x0, y0, 0.0)))
+        hole_cell = openmc.Cell(name=f"fuel hole {i}", fill=compact_univ,
+                                region=-hole & bounds)
+        hole_cell.translation = (x0, y0, 0.0)
+        cells.append(hole_cell)
         graphite_region &= +hole
 
     cells.append(openmc.Cell(name="block graphite", fill=mats["graphite"],
@@ -214,7 +228,10 @@ def main():
     if args.plot_only:
         return
 
-    statepoint = model.run()
+    mode = "homog" if args.homogenised else "explicit"
+    run_dir = f"runs/unit_cell_{args.kernel}_{args.enrichment}_{mode}"
+    os.makedirs(run_dir, exist_ok=True)
+    statepoint = model.run(cwd=run_dir)
     with openmc.StatePoint(statepoint) as sp:
         k = sp.keff
     mode = "homogenised" if args.homogenised else "explicit TRISO"
