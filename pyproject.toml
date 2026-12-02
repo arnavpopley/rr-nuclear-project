@@ -1,5 +1,5 @@
 [project]
-name = "htgr-core"
+name = "rr-nuclear-project"
 version = "0.1.0"
 description = "Core neutronics for the Rolls-Royce AMR competition"
 requires-python = ">=3.10"

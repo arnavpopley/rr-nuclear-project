@@ -1,4 +1,4 @@
-# htgr-core
+# rr-nuclear-project
 
 Core neutronics for the Rolls-Royce Advanced Modular Nuclear Reactor
 Competition: a 20 MWe prismatic HTGR for a data centre (Option 1).
