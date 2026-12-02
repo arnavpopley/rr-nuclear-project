@@ -1,0 +1,226 @@
+"""Infinite-lattice unit cell of a prismatic HTGR fuel block.
+
+The cell is the hexagon around one coolant channel. In the standard
+block each coolant hole is surrounded by six fuel holes, and each fuel
+hole is shared by three coolant cells, so the cell holds one coolant
+channel and the equivalent of two fuel compacts. The fuel holes sit on
+the hexagon's vertices and reflective boundaries make the cell exact
+for an infinite lattice, so the result is k-infinity.
+
+Usage:
+    python unit_cell.py                  # explicit TRISO particles
+    python unit_cell.py --homogenised    # TRISO smeared into compact
+    python unit_cell.py --plot-only      # geometry plot, no transport
+"""
+
+import argparse
+import math
+
+import openmc
+import openmc.model
+
+import params as p
+
+
+def make_materials(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT):
+    """Return a dict of every material in the unit cell."""
+    if not 0.0 < enrichment < 20.0:
+        raise ValueError("Enrichment must be between 0 and 20 wt%.")
+
+    fuel = openmc.Material(name=f"{kernel} kernel")
+    fuel.add_element("U", 1.0, enrichment=enrichment)
+    if kernel == "UCO":
+        fuel.add_element("C", 0.5)
+        fuel.add_element("O", 1.5)
+    elif kernel == "UO2":
+        fuel.add_element("O", 2.0)
+    else:
+        raise ValueError(f"Unknown kernel material: {kernel}")
+    fuel.set_density("g/cm3", p.KERNEL_DENSITY[kernel])
+    fuel.temperature = p.FUEL_TEMPERATURE
+
+    def carbon(name, density, temperature):
+        mat = openmc.Material(name=name)
+        mat.add_element("C", 1.0)
+        mat.set_density("g/cm3", density)
+        mat.add_s_alpha_beta("c_Graphite")
+        mat.temperature = temperature
+        return mat
+
+    buffer = carbon("buffer", p.BUFFER_DENSITY, p.FUEL_TEMPERATURE)
+    ipyc = carbon("IPyC", p.PYC_DENSITY, p.FUEL_TEMPERATURE)
+    opyc = carbon("OPyC", p.PYC_DENSITY, p.FUEL_TEMPERATURE)
+    matrix = carbon("matrix", p.MATRIX_DENSITY, p.FUEL_TEMPERATURE)
+    graphite = carbon("block graphite", p.GRAPHITE_DENSITY,
+                      p.GRAPHITE_TEMPERATURE)
+
+    sic = openmc.Material(name="SiC")
+    sic.add_element("Si", 1.0)
+    sic.add_element("C", 1.0)
+    sic.set_density("g/cm3", p.SIC_DENSITY)
+    sic.temperature = p.FUEL_TEMPERATURE
+
+    helium = openmc.Material(name="helium")
+    helium.add_element("He", 1.0)
+    helium.set_density("g/cm3", p.helium_density(
+        temperature_k=p.COOLANT_TEMPERATURE))
+    helium.temperature = p.COOLANT_TEMPERATURE
+
+    return {"fuel": fuel, "buffer": buffer, "ipyc": ipyc, "sic": sic,
+            "opyc": opyc, "matrix": matrix, "graphite": graphite,
+            "helium": helium}
+
+
+def make_triso_universe(mats):
+    """Return the universe of one TRISO particle's concentric layers."""
+    radii = [p.KERNEL_RADIUS, p.BUFFER_RADIUS, p.IPYC_RADIUS,
+             p.SIC_RADIUS]
+    spheres = [openmc.Sphere(r=r) for r in radii]
+    layers = [mats["fuel"], mats["buffer"], mats["ipyc"], mats["sic"],
+              mats["opyc"]]
+
+    cells = [openmc.Cell(fill=layers[0], region=-spheres[0])]
+    for i in range(1, len(spheres)):
+        cells.append(openmc.Cell(fill=layers[i],
+                                 region=+spheres[i - 1] & -spheres[i]))
+    cells.append(openmc.Cell(fill=layers[-1], region=+spheres[-1]))
+    return openmc.Universe(cells=cells)
+
+
+def make_homogenised_compact(mats):
+    """Return the compact as one volume-weighted material."""
+    radii = [0.0, p.KERNEL_RADIUS, p.BUFFER_RADIUS, p.IPYC_RADIUS,
+             p.SIC_RADIUS, p.OPYC_RADIUS]
+    outer_cubed = p.TRISO_OUTER_RADIUS ** 3
+    layer_keys = ["fuel", "buffer", "ipyc", "sic", "opyc"]
+
+    fractions = []
+    for i in range(len(layer_keys)):
+        shell = (radii[i + 1] ** 3 - radii[i] ** 3) / outer_cubed
+        fractions.append(shell * p.PACKING_FRACTION)
+    fractions.append(1.0 - p.PACKING_FRACTION)
+
+    components = [mats[k] for k in layer_keys] + [mats["matrix"]]
+    homog = openmc.Material.mix_materials(components, fractions, "vo")
+    homog.name = "homogenised compact"
+    homog.temperature = p.FUEL_TEMPERATURE
+    return homog
+
+
+def make_compact_universe(mats, homogenised):
+    """Return a fuel hole centred on the origin: compact plus He gap."""
+    compact_cyl = openmc.ZCylinder(r=p.COMPACT_RADIUS)
+    half_height = p.UNIT_CELL_HEIGHT / 2.0
+
+    if homogenised:
+        fill = make_homogenised_compact(mats)
+    else:
+        bottom = openmc.ZPlane(z0=-half_height)
+        top = openmc.ZPlane(z0=half_height)
+        packing_region = -compact_cyl & +bottom & -top
+        centres = openmc.model.pack_spheres(
+            radius=p.TRISO_OUTER_RADIUS, region=packing_region,
+            pf=p.PACKING_FRACTION, seed=p.PACKING_SEED)
+        triso_univ = make_triso_universe(mats)
+        trisos = [openmc.model.TRISO(p.TRISO_OUTER_RADIUS, triso_univ, c)
+                  for c in centres]
+
+        shape = (4, 4, 2)
+        lower_left = (-p.COMPACT_RADIUS, -p.COMPACT_RADIUS, -half_height)
+        pitch = (2 * p.COMPACT_RADIUS / shape[0],
+                 2 * p.COMPACT_RADIUS / shape[1],
+                 p.UNIT_CELL_HEIGHT / shape[2])
+        fill = openmc.model.create_triso_lattice(
+            trisos, lower_left, pitch, shape, mats["matrix"])
+        fill.outer = openmc.Universe(
+            cells=[openmc.Cell(fill=mats["matrix"])])
+        print(f"Packed {len(centres)} TRISO particles per compact.")
+
+    compact = openmc.Cell(name="compact", fill=fill, region=-compact_cyl)
+    gap = openmc.Cell(name="gap", fill=mats["helium"], region=+compact_cyl)
+    return openmc.Universe(cells=[compact, gap])
+
+
+def build_model(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT,
+                homogenised=False):
+    """Return the full OpenMC model of the unit cell."""
+    mats = make_materials(kernel, enrichment)
+    half_height = p.UNIT_CELL_HEIGHT / 2.0
+
+    # Hexagon around the coolant channel, with fuel holes on its
+    # vertices. The 'x' orientation puts vertices at 0, 60, ... deg.
+    hexagon = openmc.model.HexagonalPrism(
+        edge_length=p.LATTICE_PITCH, orientation="x",
+        boundary_type="reflective")
+    bottom = openmc.ZPlane(z0=-half_height, boundary_type="reflective")
+    top = openmc.ZPlane(z0=half_height, boundary_type="reflective")
+    bounds = -hexagon & +bottom & -top
+
+    coolant_cyl = openmc.ZCylinder(r=p.COOLANT_HOLE_RADIUS)
+    cells = [openmc.Cell(name="coolant", fill=mats["helium"],
+                         region=-coolant_cyl & bounds)]
+
+    compact_univ = make_compact_universe(mats, homogenised)
+    graphite_region = +coolant_cyl & bounds
+    for i in range(6):
+        angle = math.radians(60.0 * i)
+        x0 = p.LATTICE_PITCH * math.cos(angle)
+        y0 = p.LATTICE_PITCH * math.sin(angle)
+        hole = openmc.ZCylinder(x0=x0, y0=y0, r=p.FUEL_HOLE_RADIUS)
+        cells.append(openmc.Cell(name=f"fuel hole {i}", fill=compact_univ,
+                                 region=-hole & bounds,
+                                 translation=(x0, y0, 0.0)))
+        graphite_region &= +hole
+
+    cells.append(openmc.Cell(name="block graphite", fill=mats["graphite"],
+                             region=graphite_region))
+    geometry = openmc.Geometry(openmc.Universe(cells=cells))
+
+    settings = openmc.Settings()
+    settings.particles = p.PARTICLES
+    settings.batches = p.BATCHES
+    settings.inactive = p.INACTIVE_BATCHES
+    settings.temperature = {"method": "interpolation"}
+    extent = p.LATTICE_PITCH + p.FUEL_HOLE_RADIUS
+    settings.source = openmc.IndependentSource(
+        space=openmc.stats.Box((-extent, -extent, -half_height),
+                               (extent, extent, half_height)),
+        constraints={"fissionable": True})
+
+    return openmc.Model(geometry=geometry, settings=settings)
+
+
+def plot_geometry(model, filename="unit_cell.png"):
+    """Save a top-down plot coloured by material to check the layout."""
+    width = 2.2 * (p.LATTICE_PITCH + p.FUEL_HOLE_RADIUS)
+    ax = model.geometry.root_universe.plot(
+        width=(width, width), pixels=(800, 800), color_by="material")
+    ax.figure.savefig(filename, dpi=150)
+    print(f"Saved geometry plot to {filename}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--kernel", default=p.KERNEL_MATERIAL,
+                        choices=["UCO", "UO2"])
+    parser.add_argument("--enrichment", type=float,
+                        default=p.ENRICHMENT_WT_PCT)
+    parser.add_argument("--homogenised", action="store_true")
+    parser.add_argument("--plot-only", action="store_true")
+    args = parser.parse_args()
+
+    model = build_model(args.kernel, args.enrichment, args.homogenised)
+    plot_geometry(model)
+    if args.plot_only:
+        return
+
+    statepoint = model.run()
+    with openmc.StatePoint(statepoint) as sp:
+        k = sp.keff
+    mode = "homogenised" if args.homogenised else "explicit TRISO"
+    print(f"{args.kernel} {args.enrichment} wt%, {mode}: "
+          f"k_inf = {k.nominal_value:.5f} +/- {k.std_dev:.5f}")
+
+
+if __name__ == "__main__":
+    main()
