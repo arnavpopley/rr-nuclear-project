@@ -194,7 +194,7 @@ def build_model(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT,
     settings.particles = p.PARTICLES
     settings.batches = p.BATCHES
     settings.inactive = p.INACTIVE_BATCHES
-    settings.temperature = {"method": "interpolation"}
+    settings.temperature = {"method": "nearest", "tolerance": 1000}
     extent = p.LATTICE_PITCH + p.FUEL_HOLE_RADIUS
     settings.source = openmc.IndependentSource(
         space=openmc.stats.Box((-extent, -extent, -half_height),
@@ -204,12 +204,43 @@ def build_model(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT,
     return openmc.Model(geometry=geometry, settings=settings)
 
 
-def plot_geometry(model, filename="unit_cell.png"):
-    """Save a top-down plot coloured by material to check the layout."""
-    width = 2.2 * (p.LATTICE_PITCH + p.FUEL_HOLE_RADIUS)
-    ax = model.geometry.root_universe.plot(
-        width=(width, width), pixels=(800, 800), color_by="material")
-    ax.figure.savefig(filename, dpi=150)
+def plot_geometry(model, filename="unit_cell.png", pixels=260):
+    """Save a top-down material map at z = 0 to check the layout.
+
+    Pure Python: it asks the geometry which material sits at each
+    point, so it needs no nuclear data and no OpenMC run.
+    """
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    half = p.LATTICE_PITCH + p.FUEL_HOLE_RADIUS + 0.1
+    coords = np.linspace(-half, half, pixels)
+    image = np.full((pixels, pixels), np.nan)
+    names = {}
+    for j, y in enumerate(coords[::-1]):
+        for i, x in enumerate(coords):
+            path = model.geometry.find((x, y, 0.0))
+            if not path:  # outside the hexagon
+                continue
+            fill = path[-1].fill
+            if isinstance(fill, openmc.Material):
+                index = names.setdefault(fill.name, len(names))
+                image[j, i] = index
+
+    cmap = plt.get_cmap("tab10", max(len(names), 1))
+    fig, ax = plt.subplots(figsize=(6, 6))
+    ax.imshow(image, extent=(-half, half, -half, half), cmap=cmap,
+              vmin=-0.5, vmax=len(names) - 0.5, interpolation="nearest")
+    for name, index in names.items():
+        ax.plot([], [], "s", color=cmap(index), label=name)
+    ax.legend(loc="upper right", fontsize=7)
+    ax.set_xlabel("x (cm)")
+    ax.set_ylabel("y (cm)")
+    fig.savefig(filename, dpi=130, bbox_inches="tight")
+    plt.close(fig)
     print(f"Saved geometry plot to {filename}")
 
 
