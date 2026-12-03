@@ -200,6 +200,9 @@ def build_model(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT,
         space=openmc.stats.Box((-extent, -extent, -half_height),
                                (extent, extent, half_height)),
         constraints={"fissionable": True})
+    # Kernels fill only ~0.4% of the source box, below OpenMC's default
+    # 5% acceptance floor, so allow a lower acceptance fraction.
+    settings.source_rejection_fraction = 0.001
 
     return openmc.Model(geometry=geometry, settings=settings)
 
