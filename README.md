@@ -13,7 +13,8 @@ ruff check .                         # PEP8 check before every commit
 python unit_cell.py --plot-only      # check the geometry first
 python unit_cell.py                  # explicit TRISO, k_inf
 python unit_cell.py --homogenised    # smeared compact, k_inf
-python fuel_sweep.py                 # 6 cases: UO2/UCO x 10/15.5/19.75 wt%
+python fuel_sweep.py --homogenised   # 6 cases, about 1 minute each
+python fuel_sweep.py                 # same 6 cases, explicit TRISO, slow
 ```
 
 Each run writes its OpenMC files to its own folder under `runs/`.
@@ -34,9 +35,22 @@ assumption here with the date and the reason.
 | 2026-12-02 | Unit cell | 1 coolant + 2 fuel, reflective | Exact for an infinite lattice | Ignores block edges, rods and reflector |
 | 2026-12-02 | Homogenised compact scattering | Graphite S(a,b) on all carbon | OpenMC cannot mix S(a,b) materials | Includes SiC carbon; small bias, measured by explicit vs homogenised |
 | 2026-12-02 | U-234 content | OpenMC default U-234/U-235 ratio | add_element enrichment | Approximate above 5 wt%; minor effect on k |
+| 2026-12-03 | Cross-section library | ENDF/B-VII.1 (`nndc_data`), all data at 294 K | Only library installed; OpenMC log reports min and max data temperature 294 K | Temporary: k is too high (no Doppler broadening, cold graphite). Replace with official ENDF/B-VIII.0 multi-temperature library before the fuel decision and the temperature coefficient |
+| 2026-12-03 | Temperature treatment | Nearest, tolerance 1000 K | Lets the 900 K model run on 294 K data | Temporary: switch back to interpolation with the new library |
+| 2026-12-03 | Source acceptance | `source_rejection_fraction = 0.001` | Kernels fill about 0.4% of the source box | Explicit TRISO only needs it; harmless otherwise |
 | 2026-12-02 | Geometry check | Rasterised material map | Areas match hand values within pixel size | Passed |
 
 ## Results log
 
 | Date | Case | k_inf | Notes |
 |---|---|---|---|
+| 2026-12-03 | UCO 15.5 wt%, explicit TRISO | 1.41561 +/- 0.00088 | 294 K data, 10,000 x 150 (50 inactive), leakage 0 |
+| 2026-12-03 | UCO 15.5 wt%, homogenised | 1.35760 +/- 0.00087 | Same settings, 63 s, 23,800 particles/s |
+
+## Lessons log
+
+| Date | What we found | What we did about it |
+|---|---|---|
+| 2026-12-03 | Smearing the TRISO particles into the compact lowers k_inf by 0.058 (4.1%, 3018 +/- 64 pcm in reactivity, 47 sigma). Clumped fuel self-shields the U-238 resonances; smearing removes that. | Homogenised compacts cannot be used as-is for margins. Plan: calibrate a reactivity-equivalent homogenisation against explicit TRISO before the full core |
+| 2026-12-03 | Explicit TRISO costs roughly 20 times the run time of the homogenised cell | Use explicit only for reference cases and calibration |
+| 2026-12-03 | The installed library has one temperature, so a 900 K model silently needs "nearest" to run | Logged as a temporary assumption; install the multi-temperature library |

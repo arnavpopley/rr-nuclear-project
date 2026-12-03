@@ -47,17 +47,21 @@ def main():
 
     Path("results").mkdir(exist_ok=True)
     Path("figures").mkdir(exist_ok=True)
+    mode = "homogenised" if args.homogenised else "explicit"
+    csv_path = f"results/fuel_sweep_{mode}.csv"
+    fig_path = f"figures/fuel_sweep_{mode}.png"
     rows = []
     for kernel in KERNELS:
         for enr in ENRICHMENTS:
             k, sigma = run_case(kernel, enr, args.homogenised,
                                 args.particles)
             rows.append({"kernel": kernel, "enrichment_wt_pct": enr,
-                         "k_inf": k, "sigma": sigma})
-            print(f"{kernel} {enr:5.2f} wt%: k_inf = {k:.5f} "
-                  f"+/- {sigma:.5f}")
+                         "compact_model": mode, "k_inf": k,
+                         "sigma": sigma})
+            print(f"{kernel} {enr:5.2f} wt%, {mode}: k_inf = {k:.5f} "
+                  f"+/- {sigma:.5f}", flush=True)
 
-    with open("results/fuel_sweep.csv", "w", newline="") as f:
+    with open(csv_path, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=rows[0].keys())
         writer.writeheader()
         writer.writerows(rows)
@@ -71,11 +75,12 @@ def main():
                     marker="o", capsize=3, label=kernel)
     ax.set_xlabel("Enrichment (wt% U-235)")
     ax.set_ylabel(r"$k_\infty$")
-    ax.set_title("Unit cell k-infinity by fuel choice")
+    ax.set_title(f"Unit cell k-infinity by fuel choice ({mode})")
     ax.legend()
     fig.tight_layout()
-    fig.savefig("figures/fuel_sweep.png", dpi=150)
-    print("Wrote results/fuel_sweep.csv and figures/fuel_sweep.png")
+    fig.savefig(fig_path, dpi=150)
+    plt.close(fig)
+    print(f"Wrote {csv_path} and {fig_path}")
 
 
 if __name__ == "__main__":
