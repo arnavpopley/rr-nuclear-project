@@ -21,6 +21,7 @@ python block.py --explicit           # block k_inf, explicit TRISO, slow
 python core.py --plot-only           # full core, check the layout
 python core.py                       # core k_eff, rods out, homogenised
 python core.py --explicit            # core k_eff, rods out, explicit TRISO
+python core.py --set NAME=VALUE      # one-parameter sensitivity run
 python checks.py runs/<case>/statepoint.250.h5   # entropy, estimators
 python inventory.py                  # masses, counts, flow areas
 python -m pytest                     # countable facts and areas
@@ -60,7 +61,15 @@ assumption here with the date and the reason.
 | 2026-12-04 | Core temperatures | Fuel, graphite and reflector all at 900 K | No thermal-hydraulic feedback yet | Placeholder |
 | 2026-12-04 | Explicit TRISO in 3D | One packed 2 cm slice repeated up the column, same slice in every compact | Packing every particle in the core separately is not practical | Simplification: thin particle-free layer at each slice boundary |
 | 2026-12-03 | Source acceptance | `source_rejection_fraction = 0.001` | Kernels fill about 0.4% of the source box | Explicit TRISO only needs it; harmless otherwise |
-| 2026-12-02 | Geometry check | Rasterised material map | Areas match hand values within pixel size | Passed |
+| 2026-12-02 | Geometry check | Rasterised material map | Areas match hand values within pixel size | Passed. Superseded 2026-12-04 by random-point sampling in `checks.sample_areas` (no aliasing), run by `tests/` |
+| 2026-12-04 | Block and reflector graphite density | 1.85 g/cm3 (was 1.74) | [N] Table I.3, [S2] Table 2 and D-1 | Reference, cited (model r2) |
+| 2026-12-04 | Compact matrix density | 1.45 g/cm3 (was 1.74) | [S2] Table 2, D-1, D-2 (neutronics value) | Reference, cited (model r2) |
+| 2026-12-04 | Large coolant hole radius | 0.794 cm (was 0.79375) | [N] Table I.3 | Reference, cited (model r2) |
+| 2026-12-04 | TRISO inner PyC | 40 um | [S2] Table 1; [N] gives 35 um | Conflict between sources, logged in `REFERENCES.md` |
+| 2026-12-04 | Graphite thermal scattering | `c_Graphite` (ideal crystal) for 1.85 g/cm3 graphite | Library also has 10% and 30% porous graphite tables; nuclear graphite at 1.85 g/cm3 is about 18% porous | Simplification; effect not yet measured |
+| 2026-12-04 | Control rods | HTTR rod: B4C/C annulus 7.5/10.5 cm, 30 wt% natural boron at 1.9 g/cm3, Alloy 800H sleeves, two per control column; full active height when in | [H] pp.73-75, Table 3.7, Table 2.51 | Reference rod; absorber length is our design choice |
+| 2026-12-04 | Control rod axial extent | Absorber over the full active height only; top and bottom reflectors have no rod holes | Simplification | Ignores rod tips and the rod-out position above the core |
+| 2026-12-04 | Flooding water | Fills every gas space; graphite pores stay dry | D008 | Simplification: pore water would add moderation, listed as an open risk |
 
 ## Results log
 
@@ -72,7 +81,7 @@ assumption here with the date and the reason.
 | 2026-12-04 | Fuel sweeps at 900 K, ENDF/B-VIII.0, 12 cases | See `results/fuel_sweep_explicit.csv` and `results/fuel_sweep_homogenised.csv` | Explicit: UO2 1.2926 / 1.3268 / 1.3474 and UCO 1.2882 / 1.3238 / 1.3419 at 10 / 15.5 / 19.75 wt% |
 | 2026-12-04 | Unit cell, UCO 15.5 wt%, homogenised, interpolation | 1.26025 +/- 0.00090 | 33 s |
 | 2026-12-04 | Block, UCO 15.5 wt%, homogenised | 1.34022 +/- 0.00111 | Infinite lattice of blocks |
-| 2026-12-04 | Block, UCO 15.5 wt%, explicit TRISO | 1.39750 +/- 0.00092 | 9.1 min, 2,625 particles/s. Reference block value |
+| 2026-12-04 | Block, UCO 15.5 wt%, explicit TRISO | 1.39750 +/- 0.00092 | 9.1 min, 2,625 particles/s. Model r1; superseded as an absolute value by r2 densities (the block is rerun at step 0 of the depletion) |
 
 ## Core and safety results log
 
@@ -85,7 +94,12 @@ generation. All three must be below 3.
 | Date | Case | Command | k_eff | Leakage | Checks | Notes |
 |---|---|---|---|---|---|---|
 | 2026-12-04 | Core, rods out, UCO 15.5 wt%, homogenised | `python core.py` | 1.25783 +/- 0.00071 | 9.56% | estimators 0.72, entropy 1.95, k_gen 0.07: pass | 2.2 min. Logged here on 4 Dec evening; before that it was only in D006 and `results/core_keff.csv` |
-| 2026-12-04 | Core, rods out, UCO 15.5 wt%, explicit TRISO | `python core.py --explicit` | 1.29485 +/- 0.00084 | 9.63% | estimators 0.93, entropy 1.56, k_gen 0.86: pass | Reference rods-out value. 13.4 min (801.6 s), 10,000 x 250 (100 inactive), seed 1. Excess reactivity 22,771 +/- 50 pcm. Entropy 8.796 in batches 1-25, 8.789 in 76-100, 8.792 active (sd of a 25-batch mean 0.0024) |
+| 2026-12-04 | Core, rods out, UCO 15.5 wt%, explicit TRISO | `python core.py --explicit` | 1.29485 +/- 0.00084 | 9.63% | estimators 0.93, entropy 1.56, k_gen 0.86: pass | Model r1. 13.4 min (801.6 s), 10,000 x 250 (100 inactive), seed 1. Excess reactivity 22,771 +/- 50 pcm. Entropy 8.796 in batches 1-25, 8.789 in 76-100, 8.792 active (sd of a 25-batch mean 0.0024). Superseded by the r2 row below (cited densities) |
+| 2026-12-04 | Refactor check: r1 homogenised core rebuilt with the new `core.py` (CoreState, rods, coolant options) | inline script, `runs/regression_core_homogenised` | 1.2578271117284352 | | | Same k as the r1 run to 14 digits: the refactor changes no physics |
+| 2026-12-04 | Core, rods out, homogenised, model r2 | `python core.py` | 1.27469 +/- 0.00074 | 8.77% | 0.72, 2.47, 0.58: pass | 73 s. Scoping only |
+| 2026-12-04 | As above with GRAPHITE_DENSITY=1.74 | `python core.py --set GRAPHITE_DENSITY=1.74` | 1.25405 +/- 0.00080 | 9.83% | 0.67, **3.29**, 0.88: entropy flag | Graphite 1.74 to 1.85 g/cm3 is worth +1,291 +/- 69 pcm. Entropy flag investigated: 25-batch means 8.799, 8.797, 8.797, **8.805** (batches 76-100), then 8.800, 8.796, 8.793, 8.799, 8.795, 8.796; no trend, one high window, k by generation level. Judged a fluctuation; see lessons log |
+| 2026-12-04 | As above with MATRIX_DENSITY=1.74 | `python core.py --set MATRIX_DENSITY=1.74` | 1.27785 +/- 0.00074 | 8.55% | 0.35, 1.70, 0.34: pass | Matrix 1.74 to 1.45 g/cm3 is worth -194 +/- 64 pcm (3.0 sigma). Sum of the two, +1,097 pcm, matches the r1 to r2 homogenised change, +1,052 pcm |
+| 2026-12-04 | **Core, rods out, explicit TRISO, model r2 (reference)** | `python core.py --explicit` | **1.30952 +/- 0.00078** | 8.79% | 1.04, 0.66, 0.58: pass | 14.5 min (870.6 s), same settings and seed. Excess reactivity 23,636 +/- 45 pcm. r1 to r2 is +865 +/- 68 pcm. Explicit minus homogenised (r2) 2,087 +/- 64 pcm. Run folder `runs/core_UCO_15.5_explicit_r2`; the r1 folder is kept |
 
 ## Lessons log
 
@@ -101,3 +115,8 @@ generation. All three must be below 3.
 | 2026-12-04 | At core level, explicit minus homogenised is 2,273 +/- 67 pcm, against 3,058 +/- 78 pcm for the infinite block. The homogenisation error depends on the neutron spectrum, which the reflector and leakage change | Confirms D004: no fixed correction; every reported core number is explicit |
 | 2026-12-04 | The source starts uniform over the fuel box, which is already close to the converged shape, so a level entropy trace is weak evidence on its own | `checks.py` also tests k by generation for the same levelling, and both are logged per run |
 | 2026-12-04 | The rules require `ruff` and `pytest`, but neither was installed in `openmc-env` (caught when the first check was run) | Installed both with pip (ruff 0.17.6, pytest 9.2.0); `tests/` now exists and runs in about 12 s |
+| 2026-12-04 | Two densities entered from memory were wrong: block graphite 1.74 instead of 1.85 g/cm3 (6%) and compact matrix 1.74 instead of 1.45 (the thermal-property value, not the neutronics one). Caught by checking every dimension against the MHTGR-350 benchmark documents. Together worth +865 +/- 68 pcm on the explicit core | Corrected with citations (model r2), each effect measured one at a time, all r1 numbers kept and marked superseded. Every value in `params.py` now names its source |
+| 2026-12-04 | The two MHTGR-350 benchmark documents disagree on the inner PyC layer (35 or 40 um) and the buffer density (1.0 or 1.05) | Kept the later [S2] values, which the model already used, and logged the conflict in `REFERENCES.md` so a reviewer can see it was noticed |
+| 2026-12-04 | The core is under-moderated: more graphite raises k (+1,291 pcm for +6% density). So adding a moderator, such as water in a flood, may raise k | Made the flooding case a water density sweep, not just full flooding (D008) |
+| 2026-12-04 | The entropy level test flagged one homogenised run (z = 3.29). With only six active 25-batch windows to estimate the noise, a single high window can trip a 3-sigma test | Looked at every window: no trend, so kept the run and logged the flag. The test is left as it is; a flagged reported run gets the same inspection or a rerun with more inactive batches |
+| 2026-12-04 | A new model run would have overwritten the user's reference statepoint, because run folders were named by case only | Run folders and result rows now carry `params.MODEL_REVISION` |

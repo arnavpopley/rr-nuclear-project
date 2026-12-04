@@ -1,0 +1,2 @@
+case,compact_model,fuel_t,graphite_t,coolant,water_density,rods_in,withdrawn,k_eff,sigma,margin_pcm,margin_sigma,passes,meets_target,checks_pass,model_revision,run_dir,runtime_s
+rods in hot,homogenised,900.0,900.0,helium,,True,,1.07141,0.00075,-6665,66,False,False,False,r2,runs/accident_rods_in_hot_homogenised_r2,77.6

@@ -68,9 +68,9 @@ def test_uranium_per_block():
 
 
 def test_coolant_flow_area():
-    hand = math.pi * (102 * 0.79375 ** 2 + 6 * 0.635 ** 2)
+    hand = math.pi * (102 * 0.794 ** 2 + 6 * 0.635 ** 2)
     assert inventory.coolant_flow_area_per_block() == pytest.approx(hand)
-    assert hand == pytest.approx(209.5, abs=0.05)
+    assert hand == pytest.approx(209.62, abs=0.01)
 
 
 def test_explicit_packing_fraction():
@@ -84,3 +84,36 @@ def test_explicit_packing_fraction():
     slice_volume = math.pi * p.COMPACT_RADIUS ** 2 * p.UNIT_CELL_HEIGHT
     pf = len(centres) * inventory.particle_volume() / slice_volume
     assert pf == pytest.approx(p.PACKING_FRACTION, rel=2e-3)
+
+
+def test_poison_sites_and_counts():
+    counts = block.count_sites(poison=True)
+    assert counts["poison"] == 6
+    assert counts["graphite"] == 7
+    assert counts["fuel"] == 210
+
+
+def test_depletable_kernel_volume_matches_inventory():
+    """Kernel volume in the 2 cm block slice = block value x 2/79.3."""
+    vol = block.depletable_volumes()[f"{p.KERNEL_MATERIAL} kernel"]
+    per_block = inventory.particles_per_block() * inventory.kernel_volume()
+    assert vol == pytest.approx(per_block * p.UNIT_CELL_HEIGHT
+                                / p.BLOCK_HEIGHT, rel=2e-3)
+
+
+def test_poison_kernel_density():
+    mats = block.make_poison_materials(900.0)
+    # [N] Table I.5: B4C kernel 2.47 g/cm3.
+    assert mats["kernel"].get_mass_density() == pytest.approx(2.47,
+                                                              rel=2e-3)
+
+
+def test_core_graphite_mass_hand_value():
+    """Hand: cylinder less fuel-block holes and control holes."""
+    height = 5 * 79.3 + 2 * 79.3
+    cylinder = math.pi * 170.0 ** 2 * height
+    holes = 90 * (210 * math.pi * 0.635 ** 2 + 102 * math.pi * 0.794 ** 2
+                  + 6 * math.pi * 0.635 ** 2) * 79.3
+    control = 7 * 3 * math.pi * 6.15 ** 2 * 5 * 79.3
+    graphite, _ = inventory.core_masses()
+    assert graphite == pytest.approx((cylinder - holes - control) * 1.85)

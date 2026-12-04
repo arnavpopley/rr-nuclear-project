@@ -89,6 +89,24 @@ def compact_mass_per_block():
     return particles_per_block() * per_particle + matrix
 
 
+def core_masses():
+    """Return (graphite mass, compact mass) of the core in grams.
+
+    Graphite fills the cylinder of the side reflector from the bottom
+    of the bottom reflector to the top of the top reflector, less the
+    holes in the fuel blocks and the control columns. Compacts are the
+    fuel compacts in every fuel block.
+    """
+    height = core.active_height() + 2 * p.AXIAL_REFLECTOR_HEIGHT
+    cylinder = math.pi * p.CORE_OUTER_RADIUS ** 2 * height
+    n_blocks = core_fuel_blocks()
+    holes = n_blocks * block_hole_area() * p.BLOCK_HEIGHT
+    control = (core.count_columns()["control"] * p.CONTROL_HOLES_PER_BLOCK
+               * math.pi * p.CONTROL_HOLE_RADIUS ** 2 * core.active_height())
+    graphite = (cylinder - holes - control) * p.GRAPHITE_DENSITY
+    return graphite, n_blocks * compact_mass_per_block()
+
+
 def core_fuel_blocks():
     """Return the number of fuel blocks in the core."""
     return core.count_columns()["fuel"] * p.FUEL_BLOCKS_PER_COLUMN
@@ -104,6 +122,9 @@ def main():
           f"(U-235 {u235 * n_blocks / 1e3:.0f} kg)")
     print(f"Coolant area / block: {coolant_flow_area_per_block():.1f} cm2")
     print(f"Fuel block mass:      {block_mass() / 1e3:.1f} kg")
+    graphite, compacts = core_masses()
+    print(f"Core graphite:        {graphite / 1e6:.1f} t, compacts "
+          f"{compacts / 1e6:.1f} t")
     power_per_block = p.THERMAL_POWER_MWT * 1e3 / n_blocks
     print(f"Power per block:      {power_per_block:.0f} kW")
     print(f"Specific power:       "

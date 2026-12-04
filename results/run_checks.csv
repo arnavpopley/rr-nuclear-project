@@ -1,3 +1,8 @@
 statepoint,particles,batches,inactive,seed,runtime_s,k_eff,sigma,max_estimator_z,leakage,entropy_first,entropy_last_inactive,entropy_active,entropy_z,kgen_z,pass
 runs/core_UCO_15.5_explicit/statepoint.250.h5,10000,250,100,1,801.6,1.29485,0.00084,0.93,0.09631,8.7956,8.7885,8.7922,1.56,0.86,True
 runs/core_UCO_15.5_homogenised/statepoint.250.h5,10000,250,100,1,132.5,1.25783,0.00071,0.72,0.09557,8.8015,8.7987,8.7944,1.95,0.07,True
+runs/core_UCO_15.5_explicit_r2/statepoint.250.h5,10000,250,100,1,870.6,1.30952,0.00078,1.04,0.08786,8.7963,8.7918,8.7942,0.66,0.58,True
+runs/core_UCO_15.5_homogenised_r2/statepoint.250.h5,10000,250,100,1,72.7,1.27469,0.00074,0.72,0.08772,8.7984,8.7897,8.7969,2.47,0.58,True
+runs/core_UCO_15.5_homogenised_r2_GRAPHITE_DENSITY1.74/statepoint.250.h5,10000,250,100,1,90.2,1.25405,0.0008,0.67,0.09833,8.7987,8.8049,8.7964,3.29,0.88,False
+runs/core_UCO_15.5_homogenised_r2_MATRIX_DENSITY1.74/statepoint.250.h5,10000,250,100,1,87.5,1.27785,0.00074,0.35,0.08554,8.8009,8.7904,8.7934,1.7,0.34,True
+/Users/arnavpopley/rr-nuclear-project/runs/accident_rods_in_hot_homogenised_r2/statepoint.250.h5,10000,250,100,1,77.6,1.07141,0.00075,1.46,0.04775,8.7415,8.746,8.74,4.31,2.1,False

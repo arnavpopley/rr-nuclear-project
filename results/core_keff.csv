@@ -1,3 +1,7 @@
-case,kernel,enrichment_wt_pct,compact_model,fuel_blocks,k_eff,sigma
-rods out,UCO,15.5,homogenised,90,1.2578271117284416,0.0007084368788098002
-rods out,UCO,15.5,explicit,90,1.2948471616861017,0.0008390541722424652
+case,kernel,enrichment_wt_pct,compact_model,fuel_blocks,k_eff,sigma,model_revision
+rods out,UCO,15.5,homogenised,90,1.2578271117284416,0.0007084368788098002,r1
+rods out,UCO,15.5,explicit,90,1.2948471616861017,0.0008390541722424652,r1
+rods out,UCO,15.5,homogenised,90,1.2746860613381246,0.0007432988044564913,r2
+rods out (GRAPHITE_DENSITY=1.74),UCO,15.5,homogenised,90,1.2540477387551934,0.0007972902888164772,r2
+rods out (MATRIX_DENSITY=1.74),UCO,15.5,homogenised,90,1.2778459297999696,0.0007387710038707944,r2
+rods out,UCO,15.5,explicit,90,1.3095221450785757,0.0007776485589523445,r2

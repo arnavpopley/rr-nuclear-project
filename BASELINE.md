@@ -1,4 +1,9 @@
-# Core baseline v0.1 (4 Dec 2026)
+# Core baseline v0.2 (4 Dec 2026, evening)
+
+Changes from v0.1: block and reflector graphite density corrected to
+1.85 g/cm3 and compact matrix to 1.45 g/cm3 (both cited from the
+MHTGR-350 benchmark); graphite and block masses, coolant area and the
+core k-effective updated to match. Geometry is unchanged.
 
 Working design point for the 20 MWe prismatic HTGR, data centre option.
 Use these numbers to start. They are a first pass and will move, so
@@ -12,7 +17,7 @@ the `rr-nuclear-project` repo.
 | Electrical output | 20 MWe | Fixed by the brief |
 | Thermal power | 50 MWt | Assumes 40% cycle efficiency. **Nathan to confirm** |
 | Fuel | UCO TRISO, 15.5 wt% U-235, 425 um kernel, 35% packing in the compact | Working case. **Helena to confirm** |
-| Fuel block | Hexagonal graphite, 36 cm across flats, 79.3 cm tall, 210 fuel holes, 108 coolant holes | Reference (GT-MHR standard block) |
+| Fuel block | Hexagonal H-451 graphite at 1.85 g/cm3, 36 cm across flats, 79.3 cm tall, 210 fuel holes, 108 coolant holes | Reference: MHTGR-350 standard block, checked against the benchmark specification |
 | Core | 18 fuel columns x 5 blocks = 90 fuel blocks | Placeholder, to be tuned |
 | Active height | 3.97 m | Placeholder |
 | Fuel region diameter | 1.65 m (equivalent) | Placeholder |
@@ -27,20 +32,29 @@ the `rr-nuclear-project` repo.
 
 | Item | Value |
 |---|---|
-| Coolant flow area | 209.5 cm2 per block, 0.377 m2 for the core |
+| Coolant flow area | 209.6 cm2 per block, 0.377 m2 for the core |
 | Coolant channels | 108 per column (102 at 15.9 mm, 6 at 12.7 mm), 1,944 in total |
 | Uranium loading | 8.1 kg per block, 731 kg in the core, of which 113 kg is U-235 |
 | TRISO particles | About 21.7 million per block |
 | Specific power | 68.4 kW per kg of uranium |
 | Burn-up rate | 25 GWd/tU for each year at full power |
 | Core envelope (graphite only) | 3.40 m diameter, 5.55 m tall |
-| Core mass (graphite and fuel only) | About 84 t (80 t graphite, 4 t fuel compacts) |
-| One fuel block | About 133 kg |
+| Core mass (graphite and fuel only) | About 89 t (85 t graphite, 3.6 t fuel compacts) |
+| One fuel block | About 135 kg |
 
 The envelope and mass cover the graphite core only. There is no vessel,
 core barrel, or shielding in them yet.
 
 ## Neutronics results so far (900 K, ENDF/B-VIII.0, OpenMC)
+
+- Whole core, all rods out, explicit TRISO (v0.2 densities):
+  **k-effective 1.3095 +/- 0.0008**, leakage 8.8%. That is an excess
+  reactivity of about 23,600 pcm, which the control rods and burnable
+  poison must hold down. Rod worth and the accident cases are next.
+
+The fuel comparison below was run with the v0.1 densities. The
+differences between fuels still hold; the absolute values are about
+0.01-0.02 low.
 
 k-infinity of the fuel in an infinite lattice, explicit TRISO particles:
 
@@ -84,7 +98,7 @@ Statistical uncertainty is about 0.001 on each value.
 
 ## Not available yet, in the order it will arrive
 
-1. Core k-effective with leakage, rods out (running now)
+1. Core k-effective with leakage, rods out: done (above)
 2. Control rod worth and the three accident cases (flooding, loss of
    coolant, one rod missing)
 3. Temperature coefficient of reactivity

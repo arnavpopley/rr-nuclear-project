@@ -14,6 +14,7 @@ Usage:
 """
 
 import argparse
+import functools
 import math
 import os
 
@@ -23,8 +24,16 @@ import openmc.model
 import params as p
 
 
-def make_materials(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT):
-    """Return a dict of every material in the unit cell."""
+def make_materials(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT,
+                   fuel_temperature=p.FUEL_TEMPERATURE,
+                   graphite_temperature=p.GRAPHITE_TEMPERATURE,
+                   coolant_temperature=p.COOLANT_TEMPERATURE):
+    """Return a dict of every material in the unit cell.
+
+    The "coolant" entry fills every gas space: coolant holes, the gap
+    round each compact and, in the core, empty control rod holes. A
+    caller may swap it for water or None (void) before building.
+    """
     if not 0.0 < enrichment < 20.0:
         raise ValueError("Enrichment must be between 0 and 20 wt%.")
 
@@ -38,7 +47,7 @@ def make_materials(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT):
     else:
         raise ValueError(f"Unknown kernel material: {kernel}")
     fuel.set_density("g/cm3", p.KERNEL_DENSITY[kernel])
-    fuel.temperature = p.FUEL_TEMPERATURE
+    fuel.temperature = fuel_temperature
 
     def carbon(name, density, temperature):
         mat = openmc.Material(name=name)
@@ -48,28 +57,28 @@ def make_materials(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT):
         mat.temperature = temperature
         return mat
 
-    buffer = carbon("buffer", p.BUFFER_DENSITY, p.FUEL_TEMPERATURE)
-    ipyc = carbon("IPyC", p.PYC_DENSITY, p.FUEL_TEMPERATURE)
-    opyc = carbon("OPyC", p.PYC_DENSITY, p.FUEL_TEMPERATURE)
-    matrix = carbon("matrix", p.MATRIX_DENSITY, p.FUEL_TEMPERATURE)
+    buffer = carbon("buffer", p.BUFFER_DENSITY, fuel_temperature)
+    ipyc = carbon("IPyC", p.PYC_DENSITY, fuel_temperature)
+    opyc = carbon("OPyC", p.PYC_DENSITY, fuel_temperature)
+    matrix = carbon("matrix", p.MATRIX_DENSITY, fuel_temperature)
     graphite = carbon("block graphite", p.GRAPHITE_DENSITY,
-                      p.GRAPHITE_TEMPERATURE)
+                      graphite_temperature)
 
     sic = openmc.Material(name="SiC")
     sic.add_element("Si", 1.0)
     sic.add_element("C", 1.0)
     sic.set_density("g/cm3", p.SIC_DENSITY)
-    sic.temperature = p.FUEL_TEMPERATURE
+    sic.temperature = fuel_temperature
 
     helium = openmc.Material(name="helium")
     helium.add_element("He", 1.0)
     helium.set_density("g/cm3", p.helium_density(
-        temperature_k=p.COOLANT_TEMPERATURE))
-    helium.temperature = p.COOLANT_TEMPERATURE
+        temperature_k=coolant_temperature))
+    helium.temperature = coolant_temperature
 
     return {"fuel": fuel, "buffer": buffer, "ipyc": ipyc, "sic": sic,
             "opyc": opyc, "matrix": matrix, "graphite": graphite,
-            "helium": helium}
+            "coolant": helium}
 
 
 def make_triso_universe(mats):
@@ -116,6 +125,28 @@ def make_homogenised_compact(mats):
     return homog
 
 
+@functools.lru_cache(maxsize=None)
+def packed_centres(compact_radius, height, particle_radius, pf, seed):
+    """Return particle centres packed in one compact slice (cached).
+
+    The slice is a cylinder of compact_radius, height tall, centred on
+    the origin. The arguments are the cache key, so a changed parameter
+    repacks.
+    """
+    cyl = openmc.ZCylinder(r=compact_radius)
+    region = (-cyl & +openmc.ZPlane(z0=-height / 2.0)
+              & -openmc.ZPlane(z0=height / 2.0))
+    return openmc.model.pack_spheres(radius=particle_radius, region=region,
+                                     pf=pf, seed=seed)
+
+
+def particles_per_slice():
+    """Return how many fuel particles one packed compact slice holds."""
+    return len(packed_centres(p.COMPACT_RADIUS, p.UNIT_CELL_HEIGHT,
+                              p.TRISO_OUTER_RADIUS, p.PACKING_FRACTION,
+                              p.PACKING_SEED))
+
+
 def make_compact_universe(mats, homogenised, stack_height=None):
     """Return a fuel hole centred on the origin: compact plus He gap.
 
@@ -129,12 +160,9 @@ def make_compact_universe(mats, homogenised, stack_height=None):
     if homogenised:
         fill = make_homogenised_compact(mats)
     else:
-        bottom = openmc.ZPlane(z0=-half_height)
-        top = openmc.ZPlane(z0=half_height)
-        packing_region = -compact_cyl & +bottom & -top
-        centres = openmc.model.pack_spheres(
-            radius=p.TRISO_OUTER_RADIUS, region=packing_region,
-            pf=p.PACKING_FRACTION, seed=p.PACKING_SEED)
+        centres = packed_centres(p.COMPACT_RADIUS, p.UNIT_CELL_HEIGHT,
+                                 p.TRISO_OUTER_RADIUS, p.PACKING_FRACTION,
+                                 p.PACKING_SEED)
         triso_univ = make_triso_universe(mats)
         trisos = [openmc.model.TRISO(p.TRISO_OUTER_RADIUS, triso_univ, c)
                   for c in centres]
@@ -155,7 +183,7 @@ def make_compact_universe(mats, homogenised, stack_height=None):
         print(f"Packed {len(centres)} TRISO particles per compact.")
 
     compact = openmc.Cell(name="compact", fill=fill, region=-compact_cyl)
-    gap = openmc.Cell(name="gap", fill=mats["helium"], region=+compact_cyl)
+    gap = openmc.Cell(name="gap", fill=mats["coolant"], region=+compact_cyl)
     universe = openmc.Universe(cells=[compact, gap])
     if homogenised or stack_height is None:
         return universe
@@ -163,13 +191,20 @@ def make_compact_universe(mats, homogenised, stack_height=None):
 
 
 def stack_slices(slice_universe, stack_height):
-    """Return slice_universe repeated along z to cover stack_height."""
-    n_slices = math.ceil(stack_height / p.UNIT_CELL_HEIGHT) + 2
+    """Return slice_universe repeated along z to cover stack_height.
+
+    The slices sit AXIAL_SLICE_STRETCH x UNIT_CELL_HEIGHT apart. A
+    stretch above 1 (axial thermal expansion, feedback.py) leaves a thin
+    layer of matrix between slices, so the particle count per unit core
+    height falls in step with the expansion and the fuel mass is kept.
+    """
+    pitch = p.UNIT_CELL_HEIGHT * p.AXIAL_SLICE_STRETCH
+    n_slices = math.ceil(stack_height / pitch) + 2
     side = 2.0 * (p.FUEL_HOLE_RADIUS + 0.1)
     lattice = openmc.RectLattice()
     lattice.lower_left = (-side / 2.0, -side / 2.0,
-                          -n_slices * p.UNIT_CELL_HEIGHT / 2.0)
-    lattice.pitch = (side, side, p.UNIT_CELL_HEIGHT)
+                          -n_slices * pitch / 2.0)
+    lattice.pitch = (side, side, pitch)
     lattice.universes = [[[slice_universe]] for _ in range(n_slices)]
     lattice.outer = slice_universe
     return openmc.Universe(cells=[openmc.Cell(fill=lattice)])
@@ -211,7 +246,7 @@ def build_model(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT,
     bounds = -hexagon & +bottom & -top
 
     coolant_cyl = openmc.ZCylinder(r=p.COOLANT_HOLE_RADIUS)
-    cells = [openmc.Cell(name="coolant", fill=mats["helium"],
+    cells = [openmc.Cell(name="coolant", fill=mats["coolant"],
                          region=-coolant_cyl & bounds)]
 
     compact_univ = make_compact_universe(mats, homogenised)

@@ -87,3 +87,46 @@ def test_core_total_area(core_areas):
     inside = sum(a for name, (a, _) in core_areas.items() if name)
     _, sigma = core_areas[None]
     assert abs(inside - math.pi * p.CORE_OUTER_RADIUS ** 2) < 4 * sigma
+
+
+def test_control_column_rods_in_areas():
+    """A rods-in control column holds two absorber annuli and sleeves."""
+    state = core.CoreState(rods_in=True)
+    model = core.build_model(homogenised=True, state=state)
+    areas = checks.sample_areas(model.geometry, p.BLOCK_FLAT_TO_FLAT / 2,
+                                n_points=N_POINTS, centre=(0.0, 0.0))
+    absorber = 2 * math.pi * (p.ROD_ABSORBER_OUTER_RADIUS ** 2
+                              - p.ROD_ABSORBER_INNER_RADIUS ** 2)
+    r_in, r_out, t = (p.ROD_INNER_RADIUS, p.ROD_OUTER_RADIUS,
+                      p.ROD_SLEEVE_THICKNESS)
+    sleeves = 2 * math.pi * (((r_in + t) ** 2 - r_in ** 2)
+                             + (r_out ** 2 - (r_out - t) ** 2))
+    assert_area(areas, "B4C/C absorber", absorber)
+    assert_area(areas, "rod sleeve", sleeves)
+
+
+def test_withdrawn_site_has_no_absorber():
+    """The stuck-rod site really is empty and the others are not."""
+    site = core.column_sites("control")[1]
+    state = core.CoreState(rods_in=True, withdrawn=(site,))
+    model = core.build_model(homogenised=True, state=state)
+    r_mid = 0.5 * (p.ROD_ABSORBER_INNER_RADIUS + p.ROD_ABSORBER_OUTER_RADIUS)
+    for s in core.column_sites("control"):
+        x, y = core.column_centre(s)
+        path = model.geometry.find((x + p.CONTROL_HOLE_OFFSET + r_mid, y,
+                                    0.0))
+        expected = "helium" if s == site else "B4C/C absorber"
+        assert path[-1].fill.name == expected
+
+
+def test_water_fills_gas_spaces():
+    """Flooding puts water wherever helium was, in the same area."""
+    state = core.CoreState(coolant="water", water_density=0.5)
+    model = core.build_model(homogenised=True, state=state)
+    areas = checks.sample_areas(model.geometry, p.CORE_OUTER_RADIUS,
+                                n_points=N_POINTS)
+    assert "helium" not in areas
+    hand = 18 * (210 * GAP_AREA + 102 * COOLANT_AREA
+                 + 6 * SMALL_COOLANT_AREA) + 7 * 3 * math.pi * (
+                     p.CONTROL_HOLE_RADIUS ** 2)
+    assert_area(areas, "water", hand)

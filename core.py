@@ -1,9 +1,13 @@
-"""Full 3D core of the prismatic HTGR, control rods withdrawn.
+"""Full 3D core of the prismatic HTGR.
 
 Fuel columns stand on a hexagonal lattice around a central control
 column, with replaceable reflector columns, a permanent side reflector
 and top and bottom reflectors, all graphite. The outer surfaces are
 vacuum, so the result is k-effective with leakage.
+
+The core state (temperatures, what fills the gas spaces, and which
+control rods are in) is set by a CoreState. The default is the hot
+operating state with every rod withdrawn.
 
 Usage:
     python core.py                   # homogenised compacts (scoping)
@@ -15,6 +19,7 @@ import argparse
 import csv
 import math
 import os
+from dataclasses import dataclass
 from pathlib import Path
 
 import openmc
@@ -23,7 +28,28 @@ import block
 import params as p
 import unit_cell
 
-ACTIVE_HEIGHT = p.FUEL_BLOCKS_PER_COLUMN * p.BLOCK_HEIGHT
+
+def active_height():
+    """Return the height of the fuelled part of the core in cm."""
+    return p.FUEL_BLOCKS_PER_COLUMN * p.BLOCK_HEIGHT
+
+
+@dataclass(frozen=True)
+class CoreState:
+    """Temperatures, gas-space fill and control rod positions.
+
+    coolant is "helium", "water" or "void" and fills every gas space:
+    coolant holes, compact gaps and empty control rod holes. withdrawn
+    lists the column sites, as (ring, position), whose rods stay out
+    when rods_in is True.
+    """
+
+    fuel_temperature: float = p.FUEL_TEMPERATURE
+    graphite_temperature: float = p.GRAPHITE_TEMPERATURE
+    coolant: str = "helium"
+    water_density: float = p.WATER_DENSITY
+    rods_in: bool = False
+    withdrawn: tuple = ()
 
 
 def classify_column(ring, offset):
@@ -41,13 +67,22 @@ def classify_column(ring, offset):
     return "reflector"
 
 
+def column_sites(kind):
+    """Return every (ring, position) site that holds a column of kind."""
+    sites = [(0, 0)] if classify_column(0, 0) == kind else []
+    for ring in range(1, p.CORE_COLUMN_RINGS + 1):
+        sites += [(ring, k) for k in range(6 * ring)
+                  if classify_column(ring, k % ring) == kind]
+    return sites
+
+
 def count_columns():
     """Return how many columns of each kind the core holds."""
-    counts = {classify_column(0, 0): 1}
-    for ring in range(1, p.CORE_COLUMN_RINGS + 1):
-        for offset in range(ring):
-            kind = classify_column(ring, offset)
-            counts[kind] = counts.get(kind, 0) + 6
+    counts = {}
+    for kind in ("control", "fuel", "reflector"):
+        n = len(column_sites(kind))
+        if n:
+            counts[kind] = n
     return counts
 
 
@@ -60,27 +95,89 @@ def core_summary():
     return n_blocks, volume, power_density
 
 
-def make_reflector_material():
+def make_reflector_material(temperature=p.GRAPHITE_TEMPERATURE):
     """Return the graphite used for every reflector region."""
     graphite = openmc.Material(name="reflector graphite")
     graphite.add_element("C", 1.0)
     graphite.set_density("g/cm3", p.GRAPHITE_DENSITY)
     graphite.add_s_alpha_beta("c_Graphite")
-    graphite.temperature = p.REFLECTOR_TEMPERATURE
+    graphite.temperature = temperature
     return graphite
 
 
-def make_control_universe(mats, reflector):
-    """Return a control column: graphite with three empty rod holes."""
+def make_water(density, temperature):
+    """Return light water for the flooding cases."""
+    water = openmc.Material(name="water")
+    water.add_element("H", 2.0)
+    water.add_element("O", 1.0)
+    water.set_density("g/cm3", density)
+    water.add_s_alpha_beta("c_H_in_H2O")
+    water.temperature = temperature
+    return water
+
+
+def make_rod_materials(temperature):
+    """Return the control rod absorber and sleeve materials."""
+    absorber = openmc.Material(name="B4C/C absorber")
+    for nuclide, density in p.ROD_ABSORBER_ATOM_DENSITY.items():
+        if nuclide == "C0":
+            absorber.add_element("C", density)
+        else:
+            absorber.add_nuclide(nuclide, density)
+    absorber.set_density("sum")
+    absorber.temperature = temperature
+
+    sleeve = openmc.Material(name="rod sleeve")
+    for element, wt in p.ROD_SLEEVE_COMPOSITION_WT.items():
+        sleeve.add_element(element, wt, percent_type="wo")
+    sleeve.set_density("g/cm3", p.ROD_SLEEVE_DENSITY)
+    sleeve.temperature = temperature
+    return absorber, sleeve
+
+
+def make_rod_universe(coolant, absorber, sleeve):
+    """Return one inserted control rod, centred on the origin.
+
+    From the axis out: gas, inner sleeve, gas gap, absorber annulus,
+    gas gap, outer sleeve, then gas out to the wall of the hole.
+    """
+    radii = [p.ROD_INNER_RADIUS,
+             p.ROD_INNER_RADIUS + p.ROD_SLEEVE_THICKNESS,
+             p.ROD_ABSORBER_INNER_RADIUS,
+             p.ROD_ABSORBER_OUTER_RADIUS,
+             p.ROD_OUTER_RADIUS - p.ROD_SLEEVE_THICKNESS,
+             p.ROD_OUTER_RADIUS]
+    cyls = [openmc.ZCylinder(r=r) for r in radii]
+    fills = [coolant, sleeve, coolant, absorber, coolant, sleeve, coolant]
+    cells = [openmc.Cell(fill=fills[0], region=-cyls[0])]
+    for i in range(1, len(cyls)):
+        cells.append(openmc.Cell(fill=fills[i],
+                                 region=+cyls[i - 1] & -cyls[i]))
+    cells.append(openmc.Cell(fill=fills[-1], region=+cyls[-1]))
+    return openmc.Universe(cells=cells)
+
+
+def make_control_universe(mats, reflector, rod=None):
+    """Return a control column: graphite with three holes.
+
+    The first CONTROL_ROD_HOLES holes take the control rods; the last
+    is the reserve shutdown channel, left empty. With rod=None the rods
+    are withdrawn and every hole holds gas.
+    """
     cells = []
     graphite_region = None
     for i in range(p.CONTROL_HOLES_PER_BLOCK):
         angle = 2.0 * math.pi * i / p.CONTROL_HOLES_PER_BLOCK
-        hole = openmc.ZCylinder(x0=p.CONTROL_HOLE_OFFSET * math.cos(angle),
-                                y0=p.CONTROL_HOLE_OFFSET * math.sin(angle),
-                                r=p.CONTROL_HOLE_RADIUS)
-        cells.append(openmc.Cell(name=f"rod hole {i}", fill=mats["helium"],
-                                 region=-hole))
+        x0 = p.CONTROL_HOLE_OFFSET * math.cos(angle)
+        y0 = p.CONTROL_HOLE_OFFSET * math.sin(angle)
+        hole = openmc.ZCylinder(x0=x0, y0=y0, r=p.CONTROL_HOLE_RADIUS)
+        if rod is not None and i < p.CONTROL_ROD_HOLES:
+            cell = openmc.Cell(name=f"rod {i}", fill=rod, region=-hole)
+            cell.translation = (x0, y0, 0.0)
+        else:
+            cell = openmc.Cell(name=f"rod hole {i}", fill=mats["coolant"],
+                               region=-hole)
+        cells.append(cell)
         graphite_region = (+hole if graphite_region is None
                            else graphite_region & +hole)
     cells.append(openmc.Cell(name="control block graphite", fill=reflector,
@@ -88,13 +185,23 @@ def make_control_universe(mats, reflector):
     return openmc.Universe(cells=cells)
 
 
-def make_column_lattice(columns):
-    """Return the lattice of columns, outermost ring first."""
+def make_column_lattice(columns, overrides=None):
+    """Return the lattice of columns, outermost ring first.
+
+    overrides maps a (ring, position) site to a key of columns, to put
+    a different column at that one site.
+    """
+    overrides = overrides or {}
+
+    def pick(ring, k):
+        key = overrides.get((ring, k), classify_column(ring, k % max(ring,
+                                                                     1)))
+        return columns[key]
+
     rings = []
     for ring in range(p.CORE_COLUMN_RINGS, 0, -1):
-        rings.append([columns[classify_column(ring, k % ring)]
-                      for k in range(6 * ring)])
-    rings.append([columns[classify_column(0, 0)]])
+        rings.append([pick(ring, k) for k in range(6 * ring)])
+    rings.append([pick(0, 0)])
 
     lattice = openmc.HexLattice()
     lattice.center = (0.0, 0.0)
@@ -108,17 +215,47 @@ def make_column_lattice(columns):
 
 
 def build_model(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT,
-                homogenised=True):
-    """Return the OpenMC model of the whole core, rods withdrawn."""
-    mats = unit_cell.make_materials(kernel, enrichment)
-    reflector = make_reflector_material()
-    half_active = ACTIVE_HEIGHT / 2.0
+                homogenised=True, state=CoreState(), fuel=None,
+                poison=False):
+    """Return the OpenMC model of the whole core in the given state.
+
+    fuel, if given, replaces the fresh kernel material (for example a
+    burnt composition from depletion.py); poison puts burnable poison
+    compacts in the six corner sites of every fuel block.
+    """
+    mats = unit_cell.make_materials(
+        kernel, enrichment, fuel_temperature=state.fuel_temperature,
+        graphite_temperature=state.graphite_temperature,
+        coolant_temperature=state.graphite_temperature)
+    if fuel is not None:
+        fuel.temperature = state.fuel_temperature
+        mats["fuel"] = fuel
+    if state.coolant == "water":
+        mats["coolant"] = make_water(state.water_density,
+                                     state.graphite_temperature)
+    elif state.coolant == "void":
+        mats["coolant"] = None
+    elif state.coolant != "helium":
+        raise ValueError(f"Unknown coolant state: {state.coolant}")
+    reflector = make_reflector_material(state.graphite_temperature)
+    height = active_height()
+    half_active = height / 2.0
 
     columns = {
-        "fuel": block.make_block_universe(mats, homogenised, ACTIVE_HEIGHT),
+        "fuel": block.make_block_universe(mats, homogenised, height,
+                                          poison),
         "control": make_control_universe(mats, reflector),
         "reflector": openmc.Universe(cells=[openmc.Cell(fill=reflector)]),
     }
+    overrides = {}
+    if state.rods_in:
+        absorber, sleeve = make_rod_materials(state.graphite_temperature)
+        rod = make_rod_universe(mats["coolant"], absorber, sleeve)
+        columns["control rods in"] = make_control_universe(mats, reflector,
+                                                           rod)
+        for site in column_sites("control"):
+            if site not in state.withdrawn:
+                overrides[site] = "control rods in"
 
     side = openmc.ZCylinder(r=p.CORE_OUTER_RADIUS, boundary_type="vacuum")
     z_bottom = openmc.ZPlane(z0=-half_active - p.AXIAL_REFLECTOR_HEIGHT,
@@ -129,7 +266,7 @@ def build_model(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT,
                           boundary_type="vacuum")
 
     active = openmc.Cell(name="active core and side reflector",
-                         fill=make_column_lattice(columns),
+                         fill=make_column_lattice(columns, overrides),
                          region=-side & +z_active_bottom & -z_active_top)
     bottom = openmc.Cell(name="bottom reflector", fill=reflector,
                          region=-side & +z_bottom & -z_active_bottom)
@@ -153,6 +290,42 @@ def build_model(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT,
     return openmc.Model(geometry=geometry, settings=settings)
 
 
+def column_centre(site):
+    """Return the (x, y) centre of the column at a (ring, position) site.
+
+    Positions run round the ring in the same order as the lattice
+    universes: OpenMC's "y"-orientation hexagonal lattice starts each
+    ring at the top (+y) and goes clockwise.
+    """
+    ring, k = site
+    if ring == 0:
+        return 0.0, 0.0
+    pitch = p.BLOCK_FLAT_TO_FLAT
+    corners = [(math.cos(math.radians(a)), math.sin(math.radians(a)))
+               for a in (90, 30, -30, -90, -150, 150)]
+    side, step = divmod(k, ring)
+    c0, c1 = corners[side], corners[(side + 1) % 6]
+    x = ring * c0[0] + step * (c1[0] - c0[0])
+    y = ring * c0[1] + step * (c1[1] - c0[1])
+    return x * pitch, y * pitch
+
+
+def apply_overrides(pairs):
+    """Set params values from NAME=VALUE strings; return a label.
+
+    For one-change-at-a-time sensitivity runs only: the command line,
+    which is logged with the result, then records the change.
+    """
+    labels = []
+    for pair in pairs:
+        name, value = pair.split("=")
+        if not hasattr(p, name):
+            raise ValueError(f"params has no {name}")
+        setattr(p, name, type(getattr(p, name))(value))
+        labels.append(f"{name}={value}")
+    return ", ".join(labels)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--kernel", default=p.KERNEL_MATERIAL,
@@ -161,7 +334,11 @@ def main():
                         default=p.ENRICHMENT_WT_PCT)
     parser.add_argument("--explicit", action="store_true")
     parser.add_argument("--plot-only", action="store_true")
+    parser.add_argument("--set", nargs="*", default=[],
+                        metavar="NAME=VALUE",
+                        help="override params values (sensitivity runs)")
     args = parser.parse_args()
+    override = apply_overrides(args.set)
 
     n_blocks, volume, power_density = core_summary()
     print("Columns:", count_columns())
@@ -175,7 +352,10 @@ def main():
         return
 
     mode = "explicit" if args.explicit else "homogenised"
-    run_dir = f"runs/core_{args.kernel}_{args.enrichment}_{mode}"
+    run_dir = (f"runs/core_{args.kernel}_{args.enrichment}_{mode}_"
+               f"{p.MODEL_REVISION}")
+    if override:
+        run_dir += "_" + override.replace("=", "").replace(", ", "_")
     os.makedirs(run_dir, exist_ok=True)
     statepoint = model.run(cwd=run_dir)
     with openmc.StatePoint(statepoint) as sp:
@@ -189,9 +369,11 @@ def main():
         if new_file:
             writer.writerow(["case", "kernel", "enrichment_wt_pct",
                              "compact_model", "fuel_blocks", "k_eff",
-                             "sigma"])
-        writer.writerow(["rods out", args.kernel, args.enrichment, mode,
-                         n_blocks, k.nominal_value, k.std_dev])
+                             "sigma", "model_revision"])
+        case = "rods out" + (f" ({override})" if override else "")
+        writer.writerow([case, args.kernel, args.enrichment, mode,
+                         n_blocks, k.nominal_value, k.std_dev,
+                         p.MODEL_REVISION])
     print(f"Core, rods out, {args.kernel} {args.enrichment} wt%, {mode}: "
           f"k_eff = {k.nominal_value:.5f} +/- {k.std_dev:.5f}")
 

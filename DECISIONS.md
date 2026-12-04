@@ -42,6 +42,35 @@ Entry format:
 - **Likely question, and the answer:** "Why not optimise the block?"
   Because a new block geometry would need its own fuel qualification,
   which does not fit a 2040 commission date.
+- **Update, 4 Dec 2026 (evening): dimensions checked against sources.**
+  Every block, particle and control column value in `params.py` now
+  carries a citation; full references are in `REFERENCES.md`.
+  - Confirmed: block 36 cm across flats, 79.3 cm tall, 1.8796 cm hole
+    pitch, 0.635 cm fuel and small coolant holes, 210 fuel, 102 large
+    and 6 small coolant holes, six corner burnable poison holes ([N]
+    Table I.3). Particle 425 um UCO kernel at 10.5 g/cm3 and 15.5 wt%,
+    layers 100/40/35/40 um, 35% packing, 0.6225 cm compact ([S2]
+    Table 1, [N] Table I.4). HTTR control column: three 12.3 cm holes,
+    centres 10.8 cm from the axis, two for a rod pair and one for the
+    reserve shutdown system ([H] pp.70, 80, 247).
+  - Corrected: block and reflector graphite 1.74 to 1.85 g/cm3 ([N]
+    Table I.3, [S2] Table 2 and Table D-1 note a); compact matrix 1.74
+    to 1.45 g/cm3 ([S2] Table 2 and D-2; 1.74 is the thermal-property
+    value in [N]); large coolant hole radius 0.79375 to 0.794 cm.
+  - Conflict kept open: [N] gives a 35 um inner PyC layer, [S2] 40 um.
+    The model keeps 40 um ([S2], the later specification, and the
+    value the model already used), so the particle is unchanged.
+  - The block is the MHTGR-350 standard element, a GA design that
+    shares the GT-MHR block geometry. "GT-MHR" in earlier text means
+    this block.
+  - Effect: model revision r2 (`params.MODEL_REVISION`). All r1 core,
+    block and unit cell values are superseded as absolute numbers;
+    the comparisons between them (fuel sweep trends, homogenisation
+    error) remain valid as r1 results. The effect of each correction
+    on core k is measured in the README results log.
+  - Confidence now: high for geometry and densities. The block
+    reproduces a published benchmark design; it is not the team's own
+    optimised design.
 
 ## D002: Working fuel is UCO at 15.5 wt%
 
@@ -170,3 +199,49 @@ Entry format:
 - **Likely question, and the answer:** "Where does 40% come from?" It
   is a placeholder for a helium Brayton cycle, awaiting the cycle
   design.
+
+## D008: How the shutdown cases are defined and judged
+
+- **Date:** 4 Dec 2026
+- **Decision:** Judge S3 to S5 on the full 3D core with explicit TRISO,
+  fresh fuel and no xenon, at the cold state (293.6 K everywhere),
+  which is the most reactive state a shut-down core reaches if the
+  temperature coefficient is negative (S7 checks that). A case passes
+  when k + 3 sigma < 1. The design target is a margin of at least
+  1,000 pcm (1% dk/k) after 3 sigma, with the highest-worth rod pair
+  stuck out. The cases:
+  - flooding (S3): every gas space (coolant holes, compact gaps, empty
+    rod holes and the gaps inside rods) full of water, at the density
+    that gives the highest k, found by a density sweep;
+  - loss of coolant (S4): every gas space void;
+  - one rod missing (S5): the rod pair of the highest-worth control
+    column fully out (a "rod" here is the pair in one column, which is
+    stricter than one single rod), found by withdrawing each kind of
+    site in turn;
+  - nominal rods-in, hot (900 K) and cold, for reference and the total
+    rod worth.
+- **Requirement:** S3, S4, S5, S6
+- **Options considered:** Hot state only (less reactive, so not
+  bounding); cold state; equilibrium xenon (would flatter the margin
+  and xenon decays after shutdown, so it was rejected); k < 1 on the
+  mean alone (does not cover statistics); a 1% margin as the target,
+  as HTTR and the MHTGR use.
+- **Evidence:** HTTR design criterion: shutdown margin above 0.01
+  dk/k with the highest-worth pair stuck out ([H] p.71). MHTGR: the
+  required 1% shutdown margin ([N] p.13). Cold state and density sweep
+  are standard bounding practice; the density sweep is needed because
+  `results/core_keff.csv` shows the core gains reactivity with more
+  graphite (+1,291 +/- 69 pcm for 1.74 to 1.85 g/cm3), so it is
+  under-moderated and partial flooding may be the worst case.
+- **Why:** The brief asks for k below 1; a reviewer will ask "at what
+  temperature, with what xenon, and how sure". Cold, clean and 3 sigma
+  answers all three on the safe side.
+- **Effect:** Seven explicit core runs per design iteration (about 14
+  minutes each). Water in graphite pores is not modelled (the graphite
+  stays at its dry density); it is listed as an open risk.
+- **Confidence and what would change it:** High for the method. A
+  positive temperature coefficient anywhere below 900 K would mean the
+  most reactive state is not cold and the cases would be rerun there.
+- **Likely question, and the answer:** "Why cold and xenon-free?"
+  Because that is the most reactive state the shut-down core can be
+  in, so a margin there covers every other shut-down state.
