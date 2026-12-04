@@ -15,6 +15,9 @@ python unit_cell.py                  # explicit TRISO, k_inf
 python unit_cell.py --homogenised    # smeared compact, k_inf
 python fuel_sweep.py --homogenised   # 6 cases, about 1 minute each
 python fuel_sweep.py                 # same 6 cases, explicit TRISO, slow
+python block.py --plot-only          # full fuel block, check the hole map
+python block.py                      # block k_inf, homogenised compacts
+python block.py --explicit           # block k_inf, explicit TRISO, slow
 ```
 
 Each run writes its OpenMC files to its own folder under `runs/`.
@@ -39,6 +42,10 @@ assumption here with the date and the reason.
 | 2026-12-03 | Temperature treatment | Nearest, tolerance 1000 K | Lets the 900 K model run on 294 K data | Temporary: switch back to interpolation with the new library. Superseded 2026-12-04 |
 | 2026-12-04 | Cross-section library | Official OpenMC ENDF/B-VIII.0 HDF5 (`~/endfb-viii.0-hdf5`) | Neutron data at 250, 293.6, 600, 900, 1200 and 2500 K (openmc.org/data) | Current. All 2026-12-03 results used the old 294 K library and are trend-only |
 | 2026-12-04 | Temperature treatment | Interpolation between tabulated temperatures | Model temperatures (900 K) now fall inside the library range | Current |
+| 2026-12-04 | Block hole map | 210 fuel, 102 large and 6 small coolant holes on a 1.8796 cm pitch, 36 cm across flats | GT-MHR standard fuel block; counts reproduced by `block.count_sites()` | Reference |
+| 2026-12-04 | Block centre and ring 1 | Solid graphite | The handling hole only exists at the top of the block; the model is a mid-height slice | Simplification |
+| 2026-12-04 | Block corner sites | Graphite, no burnable poison | Poison loading is a later design choice once excess reactivity is known | Placeholder |
+| 2026-12-04 | Block model | 2 cm axial slice, reflective on all sides, no gap between blocks | Infinite lattice of identical blocks; ignores dowels, inter-block gaps and axial leakage | Simplification |
 | 2026-12-03 | Source acceptance | `source_rejection_fraction = 0.001` | Kernels fill about 0.4% of the source box | Explicit TRISO only needs it; harmless otherwise |
 | 2026-12-02 | Geometry check | Rasterised material map | Areas match hand values within pixel size | Passed |
 

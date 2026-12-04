@@ -154,6 +154,26 @@ def make_compact_universe(mats, homogenised):
     return openmc.Universe(cells=[compact, gap])
 
 
+def make_settings(extent, half_height):
+    """Return eigenvalue settings with a fuel-only source in a box.
+
+    The source box spans +/- extent in x and y and +/- half_height in z.
+    """
+    settings = openmc.Settings()
+    settings.particles = p.PARTICLES
+    settings.batches = p.BATCHES
+    settings.inactive = p.INACTIVE_BATCHES
+    settings.temperature = {"method": "interpolation"}
+    settings.source = openmc.IndependentSource(
+        space=openmc.stats.Box((-extent, -extent, -half_height),
+                               (extent, extent, half_height)),
+        constraints={"fissionable": True})
+    # Kernels fill only ~0.4% of the source box, below OpenMC's default
+    # 5% acceptance floor, so allow a lower acceptance fraction.
+    settings.source_rejection_fraction = 0.001
+    return settings
+
+
 def build_model(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT,
                 homogenised=False):
     """Return the full OpenMC model of the unit cell."""
@@ -190,24 +210,13 @@ def build_model(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT,
                              region=graphite_region))
     geometry = openmc.Geometry(openmc.Universe(cells=cells))
 
-    settings = openmc.Settings()
-    settings.particles = p.PARTICLES
-    settings.batches = p.BATCHES
-    settings.inactive = p.INACTIVE_BATCHES
-    settings.temperature = {"method": "interpolation"}
     extent = p.LATTICE_PITCH + p.FUEL_HOLE_RADIUS
-    settings.source = openmc.IndependentSource(
-        space=openmc.stats.Box((-extent, -extent, -half_height),
-                               (extent, extent, half_height)),
-        constraints={"fissionable": True})
-    # Kernels fill only ~0.4% of the source box, below OpenMC's default
-    # 5% acceptance floor, so allow a lower acceptance fraction.
-    settings.source_rejection_fraction = 0.001
+    settings = make_settings(extent, half_height)
 
     return openmc.Model(geometry=geometry, settings=settings)
 
 
-def plot_geometry(model, filename="unit_cell.png", pixels=260):
+def plot_geometry(model, filename="unit_cell.png", pixels=260, half=None):
     """Save a top-down material map at z = 0 to check the layout.
 
     Pure Python: it asks the geometry which material sits at each
@@ -219,7 +228,8 @@ def plot_geometry(model, filename="unit_cell.png", pixels=260):
     import matplotlib.pyplot as plt
     import numpy as np
 
-    half = p.LATTICE_PITCH + p.FUEL_HOLE_RADIUS + 0.1
+    if half is None:
+        half = p.LATTICE_PITCH + p.FUEL_HOLE_RADIUS + 0.1
     coords = np.linspace(-half, half, pixels)
     image = np.full((pixels, pixels), np.nan)
     names = {}

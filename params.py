@@ -40,6 +40,15 @@ FUEL_HOLE_RADIUS = 0.6350  # 12.7 mm fuel hole
 COOLANT_HOLE_RADIUS = 0.79375  # 15.875 mm coolant hole
 GRAPHITE_DENSITY = 1.74  # H-451 class block graphite
 
+# --- Fuel block (GT-MHR style standard block) --------------------------
+BLOCK_FLAT_TO_FLAT = 36.0  # across flats
+BLOCK_HEIGHT = 79.3  # full block height, used for core sizing
+BLOCK_RINGS = 10  # hole-lattice rings around the block centre
+SMALL_COOLANT_HOLE_RADIUS = 0.635  # 12.7 mm, the six holes in ring 2
+# Hole map: centre and ring 1 are solid graphite (the handling hole
+# sits above them at the top of the block only); the six corner sites
+# are reserved for burnable poison and are graphite for now.
+
 # --- Coolant ----------------------------------------------------------
 HELIUM_PRESSURE_PA = 7.0e6  # PLACEHOLDER: typical prismatic HTGR
 # Ideal-gas density at the reference temperature, in g/cm^3.
