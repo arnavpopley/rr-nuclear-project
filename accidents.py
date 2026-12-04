@@ -56,19 +56,21 @@ def make_cases():
     """Return {case name: CoreState} for the accident cases."""
     cold = {"fuel_temperature": COLD, "graphite_temperature": COLD}
     hot = {"fuel_temperature": HOT, "graphite_temperature": HOT}
+    # "Rods in" means the whole shutdown mechanism of the design: the
+    # control rods, plus the reserve shutdown pellets if the design
+    # counts them (SHUTDOWN_USES_RSS).
+    shut = {"rods_in": True, "rss_in": p.SHUTDOWN_USES_RSS}
     stuck = tuple(p.STUCK_ROD_SITE)
     return {
         "rods out hot": core.CoreState(**hot),
         "rods out cold": core.CoreState(**cold),
-        "rods in hot": core.CoreState(rods_in=True, **hot),
-        "rods in cold": core.CoreState(rods_in=True, **cold),
-        "flooded": core.CoreState(rods_in=True, coolant="water",
+        "rods in hot": core.CoreState(**shut, **hot),
+        "rods in cold": core.CoreState(**shut, **cold),
+        "flooded": core.CoreState(coolant="water",
                                   water_density=p.FLOOD_WATER_DENSITY,
-                                  **cold),
-        "helium removed": core.CoreState(rods_in=True, coolant="void",
-                                         **cold),
-        "stuck rod": core.CoreState(rods_in=True, withdrawn=(stuck,),
-                                    **cold),
+                                  **shut, **cold),
+        "helium removed": core.CoreState(coolant="void", **shut, **cold),
+        "stuck rod": core.CoreState(withdrawn=(stuck,), **shut, **cold),
     }
 
 
@@ -76,7 +78,8 @@ def run_case(name, state, homogenised, tag=""):
     """Run one case, append it to the results file and return the row."""
     mode = "homogenised" if homogenised else "explicit"
     model = core.build_model(homogenised=homogenised, state=state)
-    slug = (name + tag).replace(" ", "_").replace(".", "p")
+    slug = "".join(ch if ch.isalnum() or ch in "-_" else "_"
+                   for ch in (name + tag).replace(".", "p"))
     run_dir = Path("runs") / f"accident_{slug}_{mode}_{p.MODEL_REVISION}"
     os.makedirs(run_dir, exist_ok=True)
     statepoint = model.run(cwd=run_dir, output=False)
@@ -123,16 +126,18 @@ def append_rows(rows):
         writer.writerows(rows)
 
 
-def water_sweep(homogenised):
+def water_sweep(homogenised, tag=""):
     """Run the rods-in cold core flooded at each sweep density."""
     for density in p.WATER_SWEEP_DENSITIES:
         state = core.CoreState(fuel_temperature=COLD,
                                graphite_temperature=COLD, rods_in=True,
+                               rss_in=p.SHUTDOWN_USES_RSS,
                                coolant="water", water_density=density)
-        run_case("water sweep", state, homogenised, tag=f" {density:g}")
+        run_case("water sweep", state, homogenised,
+                 tag=f" {density:g}{tag}")
 
 
-def stuck_rod_scan(homogenised):
+def stuck_rod_scan(homogenised, tag=""):
     """Withdraw one rod pair at a time: the centre, then one ring site.
 
     The six ring control columns are equivalent by symmetry, so one of
@@ -142,9 +147,10 @@ def stuck_rod_scan(homogenised):
     for site in (sites[0], sites[1]):
         state = core.CoreState(fuel_temperature=COLD,
                                graphite_temperature=COLD, rods_in=True,
+                               rss_in=p.SHUTDOWN_USES_RSS,
                                withdrawn=(site,))
         run_case("stuck rod scan", state, homogenised,
-                 tag=f" {site[0]}-{site[1]}")
+                 tag=f" {site[0]}-{site[1]}{tag}")
 
 
 def latest(rows, case, mode):
@@ -153,6 +159,24 @@ def latest(rows, case, mode):
              and r["compact_model"] == mode
              and r["model_revision"] == p.MODEL_REVISION]
     return found[-1] if found else None
+
+
+def reference_row(mode):
+    """Return the rods-out hot core from core.py as a results row.
+
+    It is the same model and seed as the "rods out hot" case, so it is
+    not run twice.
+    """
+    with open("results/core_keff.csv") as f:
+        ref = [r for r in csv.DictReader(f)
+               if r["case"] == "rods out" and r["compact_model"] == mode
+               and r["model_revision"] == p.MODEL_REVISION][-1]
+    k, s = float(ref["k_eff"]), float(ref["sigma"])
+    return {"case": "rods out hot", "compact_model": mode,
+            "model_revision": p.MODEL_REVISION, "rods_in": "False",
+            "k_eff": k, "sigma": s, "margin_pcm": round(
+                -checks.reactivity_pcm(k)),
+            "margin_sigma": round(s / k ** 2 * 1e5), "passes": ""}
 
 
 def summarise(mode="explicit"):
@@ -165,6 +189,8 @@ def summarise(mode="explicit"):
     with open(RESULTS) as f:
         rows = list(csv.DictReader(f))
     names = list(make_cases())
+    if latest(rows, "rods out hot", mode) is None:
+        rows.append(reference_row(mode))
     table = [latest(rows, n, mode) for n in names]
     table = [r for r in table if r]
     for r in table:
@@ -208,20 +234,25 @@ def main():
     parser.add_argument("--water-sweep", action="store_true")
     parser.add_argument("--stuck-rod-scan", action="store_true")
     parser.add_argument("--summary", action="store_true")
+    parser.add_argument("--set", nargs="*", default=[],
+                        metavar="NAME=VALUE",
+                        help="override params values (design scoping)")
     args = parser.parse_args()
+    override = core.apply_overrides(args.set)
+    tag = f" [{override}]" if override else ""
 
     if args.summary:
         summarise("homogenised" if args.homogenised else "explicit")
         return
     if args.water_sweep:
-        water_sweep(args.homogenised)
+        water_sweep(args.homogenised, tag)
         return
     if args.stuck_rod_scan:
-        stuck_rod_scan(args.homogenised)
+        stuck_rod_scan(args.homogenised, tag)
         return
     cases = make_cases()
     for name in args.cases or cases:
-        run_case(name, cases[name], args.homogenised)
+        run_case(name, cases[name], args.homogenised, tag)
 
 
 if __name__ == "__main__":

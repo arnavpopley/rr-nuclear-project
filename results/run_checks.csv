@@ -6,3 +6,10 @@ runs/core_UCO_15.5_homogenised_r2/statepoint.250.h5,10000,250,100,1,72.7,1.27469
 runs/core_UCO_15.5_homogenised_r2_GRAPHITE_DENSITY1.74/statepoint.250.h5,10000,250,100,1,90.2,1.25405,0.0008,0.67,0.09833,8.7987,8.8049,8.7964,3.29,0.88,False
 runs/core_UCO_15.5_homogenised_r2_MATRIX_DENSITY1.74/statepoint.250.h5,10000,250,100,1,87.5,1.27785,0.00074,0.35,0.08554,8.8009,8.7904,8.7934,1.7,0.34,True
 /Users/arnavpopley/rr-nuclear-project/runs/accident_rods_in_hot_homogenised_r2/statepoint.250.h5,10000,250,100,1,77.6,1.07141,0.00075,1.46,0.04775,8.7415,8.746,8.74,4.31,2.1,False
+/Users/arnavpopley/rr-nuclear-project/runs/accident_rods_in_cold_homogenised_r2/statepoint.250.h5,10000,250,100,1,69.8,1.08559,0.0008,0.38,0.03988,8.7594,8.7524,8.7531,0.26,0.14,True
+/Users/arnavpopley/rr-nuclear-project/runs/accident_rods_out_cold_homogenised_r2/statepoint.250.h5,10000,250,100,1,77.1,1.27481,0.00067,0.55,0.07068,8.8202,8.8145,8.8119,1.2,0.13,True
+/Users/arnavpopley/rr-nuclear-project/runs/accident_rods_in_hot_homogenised_r2/statepoint.250.h5,10000,250,100,1,73.4,1.07141,0.00075,1.46,0.04775,8.7415,8.746,8.74,4.31,2.1,False
+/Users/arnavpopley/rr-nuclear-project/runs/accident_rods_in_cold_homogenised_r2/statepoint.250.h5,10000,250,100,1,182.9,1.14037,0.0008,0.96,0.03975,8.7538,8.7529,8.7516,0.35,0.24,True
+/Users/arnavpopley/rr-nuclear-project/runs/accident_rods_out_cold_homogenised_r2/statepoint.250.h5,10000,250,100,1,180.9,1.33142,0.00078,1.23,0.07023,8.819,8.8136,8.8109,0.84,0.6,True
+/Users/arnavpopley/rr-nuclear-project/runs/accident_helium_removed_homogenised_r2/statepoint.250.h5,10000,250,100,1,153.9,1.13698,0.00075,0.9,0.03995,8.7574,8.744,8.7521,4.19,0.86,False
+/Users/arnavpopley/rr-nuclear-project/runs/accident_stuck_rod_scan_0-0_homogenised_r2/statepoint.250.h5,10000,250,100,1,180.2,1.25245,0.00075,0.46,0.03649,8.7504,8.741,8.7415,0.11,2.92,True

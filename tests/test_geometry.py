@@ -130,3 +130,17 @@ def test_water_fills_gas_spaces():
                  + 6 * SMALL_COOLANT_AREA) + 7 * 3 * math.pi * (
                      p.CONTROL_HOLE_RADIUS ** 2)
     assert_area(areas, "water", hand)
+
+
+@pytest.mark.parametrize("homogenised", [True, False])
+def test_every_material_follows_the_core_state(homogenised):
+    """Fuel-side materials at the fuel temperature, the rest at the
+    graphite temperature: caught a homogenised compact stuck at 900 K."""
+    state = core.CoreState(fuel_temperature=600.0,
+                           graphite_temperature=293.6, rods_in=True)
+    model = core.build_model(homogenised=homogenised, state=state)
+    fuel_side = {"UCO kernel", "buffer", "IPyC", "SiC", "OPyC", "matrix",
+                 "homogenised compact"}
+    for mat in model.geometry.get_all_materials().values():
+        expected = 600.0 if mat.name in fuel_side else 293.6
+        assert mat.temperature == expected, mat.name

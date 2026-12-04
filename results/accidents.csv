@@ -1,2 +1,9 @@
 case,compact_model,fuel_t,graphite_t,coolant,water_density,rods_in,withdrawn,k_eff,sigma,margin_pcm,margin_sigma,passes,meets_target,checks_pass,model_revision,run_dir,runtime_s
 rods in hot,homogenised,900.0,900.0,helium,,True,,1.07141,0.00075,-6665,66,False,False,False,r2,runs/accident_rods_in_hot_homogenised_r2,77.6
+rods in cold,homogenised,293.6,293.6,helium,,True,,1.08559,0.0008,-7884,68,False,False,True,r2,runs/accident_rods_in_cold_homogenised_r2,69.8
+rods out cold,homogenised,293.6,293.6,helium,,False,,1.27481,0.00067,-21557,41,,,True,r2,runs/accident_rods_out_cold_homogenised_r2,77.1
+rods in hot,homogenised,900.0,900.0,helium,,True,,1.07141,0.00075,-6665,66,False,False,False,r2,runs/accident_rods_in_hot_homogenised_r2,73.4
+rods in cold,homogenised,293.6,293.6,helium,,True,,1.14037,0.0008,-12309,62,False,False,True,r2,runs/accident_rods_in_cold_homogenised_r2,182.9
+rods out cold,homogenised,293.6,293.6,helium,,False,,1.33142,0.00078,-24892,44,,,True,r2,runs/accident_rods_out_cold_homogenised_r2,180.9
+helium removed,homogenised,293.6,293.6,void,,True,,1.13698,0.00075,-12048,58,False,False,False,r2,runs/accident_helium_removed_homogenised_r2,153.9
+stuck rod scan 0-0,homogenised,293.6,293.6,helium,,True,0-0,1.25245,0.00075,-20157,48,False,False,True,r2,runs/accident_stuck_rod_scan_0-0_homogenised_r2,180.2

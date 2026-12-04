@@ -121,7 +121,7 @@ def make_homogenised_compact(mats):
     homog = openmc.Material.mix_materials(components, fractions, "vo")
     homog.add_s_alpha_beta("c_Graphite")
     homog.name = "homogenised compact"
-    homog.temperature = p.FUEL_TEMPERATURE
+    homog.temperature = mats["fuel"].temperature
     return homog
 
 

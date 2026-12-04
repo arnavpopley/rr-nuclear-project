@@ -94,6 +94,12 @@ BP_MATRIX_C_DENSITY = 7.2701e-2
 # Ring 0: control column. Rings 1-2: fuel. Ring 3: control columns at
 # the six corners, reflector elsewhere. Ring 4: reflector.
 CORE_FUEL_RINGS = (1, 2)  # column rings that hold fuel
+# Positions along each side of the first reflector ring (ring 3) that
+# hold control columns: (0,) is the six corners; (0, 1, 2) is all 18.
+CONTROL_RING_OFFSETS = (0,)
+# Burnable poison compacts in the six corner holes of every fuel block
+# (design choice, see DECISIONS.md).
+BURNABLE_POISON = False
 CORE_COLUMN_RINGS = 4  # outermost ring of replaceable blocks
 FUEL_BLOCKS_PER_COLUMN = 5  # active height = 5 x BLOCK_HEIGHT
 AXIAL_REFLECTOR_HEIGHT = 79.3  # top and bottom, one block each
@@ -124,6 +130,12 @@ ROD_SLEEVE_THICKNESS = 0.35
 # Absorber atom densities, at/b-cm: [H] Table 3.7.
 ROD_ABSORBER_ATOM_DENSITY = {"B10": 6.3184e-3, "B11": 2.5432e-2,
                              "C0": 6.6685e-2}
+# B-10 share of the boron atoms: natural in the HTTR rod ([H] Table
+# 3.7 gives 0.199). The MHTGR rods use 90 wt% B-10 ([N] pp.22-23).
+ROD_B10_ATOM_FRACTION = 6.3184e-3 / (6.3184e-3 + 2.5432e-2)
+# Reserve shutdown pellets: same B4C/C as the rods ([H] p.75: 30 wt%
+# natural boron, 1.9 g/cm3) at 55% packing in the channel.
+RSS_PACKING_FRACTION = 0.55
 # Alloy 800H nominal wt%: [H] Table 2.51; density 8.03, [H] p.215.
 ROD_SLEEVE_COMPOSITION_WT = {
     "C": 0.08, "Al": 0.375, "Si": 0.35, "P": 0.02, "S": 0.01,
@@ -140,6 +152,9 @@ SHUTDOWN_MARGIN_TARGET_PCM = 1000.0
 # Water densities for the flooding sweep (g/cm3), to find the most
 # reactive degree of flooding.
 WATER_SWEEP_DENSITIES = (0.02, 0.05, 0.1, 0.2, 0.4, 0.7, 0.998)
+# Whether the shutdown cases count the reserve shutdown pellets as part
+# of the shutdown mechanism (design choice, see DECISIONS.md).
+SHUTDOWN_USES_RSS = False
 # PLACEHOLDER until accidents.py --water-sweep: full density.
 FLOOD_WATER_DENSITY = 0.998
 # PLACEHOLDER until accidents.py --stuck-rod-scan: the central column,

@@ -157,9 +157,8 @@ def make_pin_universes(mats, homogenised, stack_height=None,
         "graphite": solid,
     }
     if poison:
-        if homogenised:
-            raise ValueError("Burnable poison is modelled with explicit "
-                             "particles only.")
+        # Poison particles are always explicit: their self-shielding sets
+        # how fast they burn. With homogenised fuel this is for scoping.
         pins["poison"] = make_poison_universe(
             mats, mats["graphite"].temperature, stack_height)
     return pins

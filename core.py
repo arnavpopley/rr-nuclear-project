@@ -16,6 +16,7 @@ Usage:
 """
 
 import argparse
+import ast
 import csv
 import math
 import os
@@ -50,6 +51,7 @@ class CoreState:
     water_density: float = p.WATER_DENSITY
     rods_in: bool = False
     withdrawn: tuple = ()
+    rss_in: bool = False
 
 
 def classify_column(ring, offset):
@@ -62,7 +64,8 @@ def classify_column(ring, offset):
         return "control"
     if ring in p.CORE_FUEL_RINGS:
         return "fuel"
-    if ring == max(p.CORE_FUEL_RINGS) + 1 and offset == 0:
+    if (ring == max(p.CORE_FUEL_RINGS) + 1
+            and offset in p.CONTROL_RING_OFFSETS):
         return "control"
     return "reflector"
 
@@ -118,14 +121,7 @@ def make_water(density, temperature):
 
 def make_rod_materials(temperature):
     """Return the control rod absorber and sleeve materials."""
-    absorber = openmc.Material(name="B4C/C absorber")
-    for nuclide, density in p.ROD_ABSORBER_ATOM_DENSITY.items():
-        if nuclide == "C0":
-            absorber.add_element("C", density)
-        else:
-            absorber.add_nuclide(nuclide, density)
-    absorber.set_density("sum")
-    absorber.temperature = temperature
+    absorber = make_absorber("B4C/C absorber", 1.0, temperature)
 
     sleeve = openmc.Material(name="rod sleeve")
     for element, wt in p.ROD_SLEEVE_COMPOSITION_WT.items():
@@ -133,6 +129,24 @@ def make_rod_materials(temperature):
     sleeve.set_density("g/cm3", p.ROD_SLEEVE_DENSITY)
     sleeve.temperature = temperature
     return absorber, sleeve
+
+
+def make_absorber(name, fraction, temperature):
+    """Return the B4C/C absorber at a fraction of its [H] density.
+
+    The boron keeps its total atom density; ROD_B10_ATOM_FRACTION sets
+    the share that is B-10 (natural boron in the reference rod).
+    """
+    dens = p.ROD_ABSORBER_ATOM_DENSITY
+    boron = dens["B10"] + dens["B11"]
+    mat = openmc.Material(name=name)
+    mat.add_nuclide("B10", fraction * boron * p.ROD_B10_ATOM_FRACTION)
+    mat.add_nuclide("B11", fraction * boron
+                    * (1.0 - p.ROD_B10_ATOM_FRACTION))
+    mat.add_element("C", fraction * dens["C0"])
+    mat.set_density("sum")
+    mat.temperature = temperature
+    return mat
 
 
 def make_rod_universe(coolant, absorber, sleeve):
@@ -157,12 +171,13 @@ def make_rod_universe(coolant, absorber, sleeve):
     return openmc.Universe(cells=cells)
 
 
-def make_control_universe(mats, reflector, rod=None):
+def make_control_universe(mats, reflector, rod=None, rss=None):
     """Return a control column: graphite with three holes.
 
     The first CONTROL_ROD_HOLES holes take the control rods; the last
-    is the reserve shutdown channel, left empty. With rod=None the rods
-    are withdrawn and every hole holds gas.
+    is the reserve shutdown (RSS) channel. With rod=None the rods are
+    withdrawn; with rss=None the RSS channel is empty; empty holes
+    hold gas. rss is the material of the fallen pellet bed.
     """
     cells = []
     graphite_region = None
@@ -174,6 +189,8 @@ def make_control_universe(mats, reflector, rod=None):
         if rod is not None and i < p.CONTROL_ROD_HOLES:
             cell = openmc.Cell(name=f"rod {i}", fill=rod, region=-hole)
             cell.translation = (x0, y0, 0.0)
+        elif rss is not None and i >= p.CONTROL_ROD_HOLES:
+            cell = openmc.Cell(name=f"RSS {i}", fill=rss, region=-hole)
         else:
             cell = openmc.Cell(name=f"rod hole {i}", fill=mats["coolant"],
                                region=-hole)
@@ -216,13 +233,16 @@ def make_column_lattice(columns, overrides=None):
 
 def build_model(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT,
                 homogenised=True, state=CoreState(), fuel=None,
-                poison=False):
+                poison=None):
     """Return the OpenMC model of the whole core in the given state.
 
     fuel, if given, replaces the fresh kernel material (for example a
     burnt composition from depletion.py); poison puts burnable poison
-    compacts in the six corner sites of every fuel block.
+    compacts in the six corner sites of every fuel block (default: the
+    design choice p.BURNABLE_POISON).
     """
+    if poison is None:
+        poison = p.BURNABLE_POISON
     mats = unit_cell.make_materials(
         kernel, enrichment, fuel_temperature=state.fuel_temperature,
         graphite_temperature=state.graphite_temperature,
@@ -248,11 +268,19 @@ def build_model(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT,
         "reflector": openmc.Universe(cells=[openmc.Cell(fill=reflector)]),
     }
     overrides = {}
+    rss = None
+    if state.rss_in:
+        # Fallen pellet bed: B4C/C pellets at RSS_PACKING_FRACTION,
+        # smeared over the channel (scoping; see assumptions log).
+        rss = make_absorber("RSS pellet bed", p.RSS_PACKING_FRACTION,
+                            state.graphite_temperature)
+        columns["control"] = make_control_universe(mats, reflector,
+                                                   rss=rss)
     if state.rods_in:
         absorber, sleeve = make_rod_materials(state.graphite_temperature)
         rod = make_rod_universe(mats["coolant"], absorber, sleeve)
-        columns["control rods in"] = make_control_universe(mats, reflector,
-                                                           rod)
+        columns["control rods in"] = make_control_universe(
+            mats, reflector, rod, rss)
         for site in column_sites("control"):
             if site not in state.withdrawn:
                 overrides[site] = "control rods in"
@@ -318,11 +346,15 @@ def apply_overrides(pairs):
     """
     labels = []
     for pair in pairs:
-        name, value = pair.split("=")
+        name, text = pair.split("=", 1)
         if not hasattr(p, name):
             raise ValueError(f"params has no {name}")
-        setattr(p, name, type(getattr(p, name))(value))
-        labels.append(f"{name}={value}")
+        try:
+            value = ast.literal_eval(text)
+        except (ValueError, SyntaxError):
+            value = text
+        setattr(p, name, value)
+        labels.append(f"{name}={text}")
     return ", ".join(labels)
 
 
