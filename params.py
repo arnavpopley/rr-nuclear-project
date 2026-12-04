@@ -49,6 +49,29 @@ SMALL_COOLANT_HOLE_RADIUS = 0.635  # 12.7 mm, the six holes in ring 2
 # sits above them at the top of the block only); the six corner sites
 # are reserved for burnable poison and are graphite for now.
 
+# --- Core layout (PLACEHOLDER baseline, tuned by core.py results) ------
+# Columns sit on a hexagonal lattice with pitch BLOCK_FLAT_TO_FLAT.
+# Ring 0: control column. Rings 1-2: fuel. Ring 3: control columns at
+# the six corners, reflector elsewhere. Ring 4: reflector.
+CORE_FUEL_RINGS = (1, 2)  # column rings that hold fuel
+CORE_COLUMN_RINGS = 4  # outermost ring of replaceable blocks
+FUEL_BLOCKS_PER_COLUMN = 5  # active height = 5 x BLOCK_HEIGHT
+AXIAL_REFLECTOR_HEIGHT = 79.3  # top and bottom, one block each
+CORE_OUTER_RADIUS = 170.0  # outer edge of the permanent side reflector
+REFLECTOR_TEMPERATURE = 900.0  # PLACEHOLDER: same as the core for now
+
+# Control column: a graphite block with three large holes (HTTR-style;
+# hole size and position from memory, to be checked against the HTTR
+# benchmark before the control rod study).
+CONTROL_HOLE_RADIUS = 6.15
+CONTROL_HOLE_OFFSET = 10.8  # hole centre to block centre
+CONTROL_HOLES_PER_BLOCK = 3
+
+# --- Core Monte Carlo settings ---------------------------------------
+CORE_PARTICLES = 10000
+CORE_BATCHES = 250
+CORE_INACTIVE_BATCHES = 100
+
 # --- Coolant ----------------------------------------------------------
 HELIUM_PRESSURE_PA = 7.0e6  # PLACEHOLDER: typical prismatic HTGR
 # Ideal-gas density at the reference temperature, in g/cm^3.

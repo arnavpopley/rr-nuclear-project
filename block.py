@@ -48,7 +48,7 @@ def count_sites():
     return counts
 
 
-def make_pin_universes(mats, homogenised):
+def make_pin_universes(mats, homogenised, stack_height=None):
     """Return a dict of the universes that fill the lattice sites."""
     def hole(radius, fill):
         cyl = openmc.ZCylinder(r=radius)
@@ -56,7 +56,8 @@ def make_pin_universes(mats, homogenised):
         outside = openmc.Cell(fill=mats["graphite"], region=+cyl)
         return openmc.Universe(cells=[inside, outside])
 
-    compact = unit_cell.make_compact_universe(mats, homogenised)
+    compact = unit_cell.make_compact_universe(mats, homogenised,
+                                              stack_height)
     solid = openmc.Universe(cells=[openmc.Cell(fill=mats["graphite"])])
     return {
         "fuel": hole(p.FUEL_HOLE_RADIUS, compact),
@@ -83,6 +84,17 @@ def make_hole_lattice(pins):
     return lattice
 
 
+def make_block_universe(mats, homogenised, stack_height=None):
+    """Return a fuel block as a universe of unlimited extent.
+
+    The hole lattice sits in solid graphite; whoever places the block
+    (a reflective prism here, a core lattice in core.py) cuts it to the
+    block outline.
+    """
+    pins = make_pin_universes(mats, homogenised, stack_height)
+    return openmc.Universe(cells=[openmc.Cell(fill=make_hole_lattice(pins))])
+
+
 def build_model(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT,
                 homogenised=True):
     """Return the OpenMC model of one block in an infinite lattice."""
@@ -97,8 +109,8 @@ def build_model(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT,
     bottom = openmc.ZPlane(z0=-half_height, boundary_type="reflective")
     top = openmc.ZPlane(z0=half_height, boundary_type="reflective")
 
-    pins = make_pin_universes(mats, homogenised)
-    block = openmc.Cell(name="fuel block", fill=make_hole_lattice(pins),
+    block = openmc.Cell(name="fuel block",
+                        fill=make_block_universe(mats, homogenised),
                         region=-prism & +bottom & -top)
     geometry = openmc.Geometry(openmc.Universe(cells=[block]))
     settings = unit_cell.make_settings(edge, half_height)

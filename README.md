@@ -18,6 +18,9 @@ python fuel_sweep.py                 # same 6 cases, explicit TRISO, slow
 python block.py --plot-only          # full fuel block, check the hole map
 python block.py                      # block k_inf, homogenised compacts
 python block.py --explicit           # block k_inf, explicit TRISO, slow
+python core.py --plot-only           # full core, check the layout
+python core.py                       # core k_eff, rods out, homogenised
+python core.py --explicit            # core k_eff, rods out, explicit TRISO
 ```
 
 Each run writes its OpenMC files to its own folder under `runs/`.
@@ -46,6 +49,13 @@ assumption here with the date and the reason.
 | 2026-12-04 | Block centre and ring 1 | Solid graphite | The handling hole only exists at the top of the block; the model is a mid-height slice | Simplification |
 | 2026-12-04 | Block corner sites | Graphite, no burnable poison | Poison loading is a later design choice once excess reactivity is known | Placeholder |
 | 2026-12-04 | Block model | 2 cm axial slice, reflective on all sides, no gap between blocks | Infinite lattice of identical blocks; ignores dowels, inter-block gaps and axial leakage | Simplification |
+| 2026-12-04 | Sweep temperature setting | The 12 sweep runs of 2026-12-04 used nearest-temperature data | The interpolation change had not been applied yet | Checked: interpolation minus nearest is -0.0011 +/- 0.0013 on the homogenised cell, so no rerun |
+| 2026-12-04 | Core layout | 18 fuel columns (rings 1-2) x 5 blocks, 7 control columns (centre plus 6 in ring 3), reflector columns to ring 4, permanent reflector to 170 cm | Sized for 50 MWt at about 6 W/cm3 (90 blocks, 6.24 W/cm3); HTTR-style arrangement | Placeholder baseline, to be tuned on k_eff and decay heat |
+| 2026-12-04 | Axial reflectors | 79.3 cm solid graphite top and bottom | One block each; coolant holes through them ignored | Placeholder |
+| 2026-12-04 | Control columns | Graphite with three 12.3 cm holes, empty (rods out) | HTTR-style, dimensions from memory | To verify against the HTTR benchmark before the rod study |
+| 2026-12-04 | Core boundary | Vacuum at the reflector surface | No core barrel, vessel or cavity in the neutronics model | Simplification |
+| 2026-12-04 | Core temperatures | Fuel, graphite and reflector all at 900 K | No thermal-hydraulic feedback yet | Placeholder |
+| 2026-12-04 | Explicit TRISO in 3D | One packed 2 cm slice repeated up the column, same slice in every compact | Packing every particle in the core separately is not practical | Simplification: thin particle-free layer at each slice boundary |
 | 2026-12-03 | Source acceptance | `source_rejection_fraction = 0.001` | Kernels fill about 0.4% of the source box | Explicit TRISO only needs it; harmless otherwise |
 | 2026-12-02 | Geometry check | Rasterised material map | Areas match hand values within pixel size | Passed |
 
@@ -56,6 +66,10 @@ assumption here with the date and the reason.
 | 2026-12-03 | UCO 15.5 wt%, explicit TRISO | 1.41561 +/- 0.00088 | 294 K data, 10,000 x 150 (50 inactive), leakage 0 |
 | 2026-12-03 | UCO 15.5 wt%, homogenised | 1.35760 +/- 0.00087 | Same settings, 63 s, 23,800 particles/s |
 | 2026-12-03 | Homogenised fuel sweep, 6 cases | See `results/fuel_sweep_homogenised.csv` | 294 K data. UO2 above UCO by about 0.005 at 15.5 and 19.75 wt%; gain per wt% falls from about 370 to 217 pcm (UO2) |
+| 2026-12-04 | Fuel sweeps at 900 K, ENDF/B-VIII.0, 12 cases | See `results/fuel_sweep_explicit.csv` and `results/fuel_sweep_homogenised.csv` | Explicit: UO2 1.2926 / 1.3268 / 1.3474 and UCO 1.2882 / 1.3238 / 1.3419 at 10 / 15.5 / 19.75 wt% |
+| 2026-12-04 | Unit cell, UCO 15.5 wt%, homogenised, interpolation | 1.26025 +/- 0.00090 | 33 s |
+| 2026-12-04 | Block, UCO 15.5 wt%, homogenised | 1.34022 +/- 0.00111 | Infinite lattice of blocks |
+| 2026-12-04 | Block, UCO 15.5 wt%, explicit TRISO | 1.39750 +/- 0.00092 | 9.1 min, 2,625 particles/s. Reference block value |
 
 ## Lessons log
 
@@ -64,3 +78,7 @@ assumption here with the date and the reason.
 | 2026-12-03 | Smearing the TRISO particles into the compact lowers k_inf by 0.058 (4.1%, 3018 +/- 64 pcm in reactivity, 47 sigma). Clumped fuel self-shields the U-238 resonances; smearing removes that. | Homogenised compacts cannot be used as-is for margins. Plan: calibrate a reactivity-equivalent homogenisation against explicit TRISO before the full core |
 | 2026-12-03 | Explicit TRISO costs roughly 20 times the run time of the homogenised cell | Use explicit only for reference cases and calibration |
 | 2026-12-03 | The installed library has one temperature, so a 900 K model silently needs "nearest" to run | Logged as a temporary assumption; install the multi-temperature library |
+| 2026-12-04 | The homogenisation error depends on enrichment: about 4,300-4,400 pcm at 10 wt% falling to 3,400-3,500 pcm at 19.75 wt% (unit cell, 900 K) | A single fixed correction would be wrong; use explicit TRISO for reference numbers |
+| 2026-12-04 | The block is 4,735 +/- 84 pcm more reactive than the unit cell (homogenised); it has 32% more graphite per unit of fuel | The unit cell is used for fuel comparisons only, never for absolute k |
+| 2026-12-04 | The explicit block run took 9 minutes, and the block-level homogenisation error is 3,058 +/- 78 pcm | Dropped the plan to calibrate a corrected fast model; homogenised for scoping, explicit for reported numbers |
+| 2026-12-04 | A patch was skipped without anyone noticing, so 12 runs used a different temperature setting from the one logged | Measured the effect (within noise) and logged it; check `git log` after applying changes |

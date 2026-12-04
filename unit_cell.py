@@ -116,8 +116,13 @@ def make_homogenised_compact(mats):
     return homog
 
 
-def make_compact_universe(mats, homogenised):
-    """Return a fuel hole centred on the origin: compact plus He gap."""
+def make_compact_universe(mats, homogenised, stack_height=None):
+    """Return a fuel hole centred on the origin: compact plus He gap.
+
+    Explicit TRISO particles are packed in one slice UNIT_CELL_HEIGHT
+    tall. For a 3D model, pass stack_height to repeat that slice along
+    z over that height (centred on z = 0).
+    """
     compact_cyl = openmc.ZCylinder(r=p.COMPACT_RADIUS)
     half_height = p.UNIT_CELL_HEIGHT / 2.0
 
@@ -151,7 +156,23 @@ def make_compact_universe(mats, homogenised):
 
     compact = openmc.Cell(name="compact", fill=fill, region=-compact_cyl)
     gap = openmc.Cell(name="gap", fill=mats["helium"], region=+compact_cyl)
-    return openmc.Universe(cells=[compact, gap])
+    universe = openmc.Universe(cells=[compact, gap])
+    if homogenised or stack_height is None:
+        return universe
+    return stack_slices(universe, stack_height)
+
+
+def stack_slices(slice_universe, stack_height):
+    """Return slice_universe repeated along z to cover stack_height."""
+    n_slices = math.ceil(stack_height / p.UNIT_CELL_HEIGHT) + 2
+    side = 2.0 * (p.FUEL_HOLE_RADIUS + 0.1)
+    lattice = openmc.RectLattice()
+    lattice.lower_left = (-side / 2.0, -side / 2.0,
+                          -n_slices * p.UNIT_CELL_HEIGHT / 2.0)
+    lattice.pitch = (side, side, p.UNIT_CELL_HEIGHT)
+    lattice.universes = [[[slice_universe]] for _ in range(n_slices)]
+    lattice.outer = slice_universe
+    return openmc.Universe(cells=[openmc.Cell(fill=lattice)])
 
 
 def make_settings(extent, half_height):
