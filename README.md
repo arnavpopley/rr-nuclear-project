@@ -21,6 +21,9 @@ python block.py --explicit           # block k_inf, explicit TRISO, slow
 python core.py --plot-only           # full core, check the layout
 python core.py                       # core k_eff, rods out, homogenised
 python core.py --explicit            # core k_eff, rods out, explicit TRISO
+python checks.py runs/<case>/statepoint.250.h5   # entropy, estimators
+python inventory.py                  # masses, counts, flow areas
+python -m pytest                     # countable facts and areas
 ```
 
 Each run writes its OpenMC files to its own folder under `runs/`.
@@ -71,6 +74,19 @@ assumption here with the date and the reason.
 | 2026-12-04 | Block, UCO 15.5 wt%, homogenised | 1.34022 +/- 0.00111 | Infinite lattice of blocks |
 | 2026-12-04 | Block, UCO 15.5 wt%, explicit TRISO | 1.39750 +/- 0.00092 | 9.1 min, 2,625 particles/s. Reference block value |
 
+## Core and safety results log
+
+Every row gives the exact command. Checks are from `checks.py` and are
+appended to `results/run_checks.csv`: largest pairwise z-score of the
+three k estimators, and the z-score of the last inactive window of 25
+batches against the active mean for the source entropy and for k by
+generation. All three must be below 3.
+
+| Date | Case | Command | k_eff | Leakage | Checks | Notes |
+|---|---|---|---|---|---|---|
+| 2026-12-04 | Core, rods out, UCO 15.5 wt%, homogenised | `python core.py` | 1.25783 +/- 0.00071 | 9.56% | estimators 0.72, entropy 1.95, k_gen 0.07: pass | 2.2 min. Logged here on 4 Dec evening; before that it was only in D006 and `results/core_keff.csv` |
+| 2026-12-04 | Core, rods out, UCO 15.5 wt%, explicit TRISO | `python core.py --explicit` | 1.29485 +/- 0.00084 | 9.63% | estimators 0.93, entropy 1.56, k_gen 0.86: pass | Reference rods-out value. 13.4 min (801.6 s), 10,000 x 250 (100 inactive), seed 1. Excess reactivity 22,771 +/- 50 pcm. Entropy 8.796 in batches 1-25, 8.789 in 76-100, 8.792 active (sd of a 25-batch mean 0.0024) |
+
 ## Lessons log
 
 | Date | What we found | What we did about it |
@@ -82,3 +98,6 @@ assumption here with the date and the reason.
 | 2026-12-04 | The block is 4,735 +/- 84 pcm more reactive than the unit cell (homogenised); it has 32% more graphite per unit of fuel | The unit cell is used for fuel comparisons only, never for absolute k |
 | 2026-12-04 | The explicit block run took 9 minutes, and the block-level homogenisation error is 3,058 +/- 78 pcm | Dropped the plan to calibrate a corrected fast model; homogenised for scoping, explicit for reported numbers |
 | 2026-12-04 | A patch was skipped without anyone noticing, so 12 runs used a different temperature setting from the one logged | Measured the effect (within noise) and logged it; check `git log` after applying changes |
+| 2026-12-04 | At core level, explicit minus homogenised is 2,273 +/- 67 pcm, against 3,058 +/- 78 pcm for the infinite block. The homogenisation error depends on the neutron spectrum, which the reflector and leakage change | Confirms D004: no fixed correction; every reported core number is explicit |
+| 2026-12-04 | The source starts uniform over the fuel box, which is already close to the converged shape, so a level entropy trace is weak evidence on its own | `checks.py` also tests k by generation for the same levelling, and both are logged per run |
+| 2026-12-04 | The rules require `ruff` and `pytest`, but neither was installed in `openmc-env` (caught when the first check was run) | Installed both with pip (ruff 0.17.6, pytest 9.2.0); `tests/` now exists and runs in about 12 s |

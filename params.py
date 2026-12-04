@@ -95,6 +95,10 @@ def helium_density(pressure_pa=HELIUM_PRESSURE_PA, temperature_k=900.0):
 UNIT_CELL_HEIGHT = 2.0  # axial height, reflective top and bottom
 PACKING_SEED = 1  # fixed seed so the particle packing is reproducible
 
+# --- Checks (checks.py) ----------------------------------------------
+CHECK_SEED = 12345  # seed for random-point geometry sampling
+ENTROPY_WINDOW = 25  # batches per window in the entropy level test
+
 # --- Monte Carlo settings ---------------------------------------------
 PARTICLES = 10000
 BATCHES = 150
