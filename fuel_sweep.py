@@ -60,11 +60,12 @@ def main():
                          "sigma": sigma})
             print(f"{kernel} {enr:5.2f} wt%, {mode}: k_inf = {k:.5f} "
                   f"+/- {sigma:.5f}", flush=True)
-
-    with open(csv_path, "w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=rows[0].keys())
-        writer.writeheader()
-        writer.writerows(rows)
+            # Rewrite the CSV after every case so an interrupted sweep
+            # keeps the cases it has finished.
+            with open(csv_path, "w", newline="") as f:
+                writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+                writer.writeheader()
+                writer.writerows(rows)
 
     fig, ax = plt.subplots(figsize=(5, 4))
     for kernel in KERNELS:
