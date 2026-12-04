@@ -45,7 +45,8 @@ GRAPHITE_LENGTHS = ("LATTICE_PITCH", "FUEL_HOLE_RADIUS",
                     "COOLANT_HOLE_RADIUS", "SMALL_COOLANT_HOLE_RADIUS",
                     "BLOCK_FLAT_TO_FLAT", "BLOCK_HEIGHT",
                     "AXIAL_REFLECTOR_HEIGHT", "CORE_OUTER_RADIUS",
-                    "CONTROL_HOLE_RADIUS", "CONTROL_HOLE_OFFSET")
+                    "CONTROL_HOLE_RADIUS", "CONTROL_HOLE_OFFSET",
+                    "BP_HOLE_RADIUS")
 
 
 def expansion_factor(temperature):
@@ -64,6 +65,7 @@ def expanded_graphite(temperature):
     """
     s = expansion_factor(temperature)
     names = GRAPHITE_LENGTHS + ("GRAPHITE_DENSITY", "MATRIX_DENSITY",
+                                "BP_MATRIX_C_DENSITY",
                                 "AXIAL_SLICE_STRETCH")
     saved = {name: getattr(p, name) for name in names}
     try:
@@ -72,6 +74,9 @@ def expanded_graphite(temperature):
         p.GRAPHITE_DENSITY = saved["GRAPHITE_DENSITY"] / s ** 3
         pf = p.PACKING_FRACTION
         p.MATRIX_DENSITY = saved["MATRIX_DENSITY"] * (1 - pf) / (s - pf)
+        bpf = p.BP_PACKING_FRACTION
+        p.BP_MATRIX_C_DENSITY = (saved["BP_MATRIX_C_DENSITY"] * (1 - bpf)
+                                 / (s - bpf))
         p.AXIAL_SLICE_STRETCH = s
         yield s
     finally:
@@ -151,10 +156,15 @@ def series_points(series):
 
 
 def reference_point():
-    """Return (k, sigma) of the 900 K reference: core.py --explicit."""
-    with open("results/core_keff.csv") as f:
+    """Return (k, sigma) of the 900 K reference, rods out, explicit.
+
+    It is the "rods out hot" case of accidents.py: the same model and
+    seed, so it is not run twice.
+    """
+    with open("results/accidents.csv") as f:
         rows = [r for r in csv.DictReader(f)
-                if r["case"] == "rods out" and r["compact_model"] == "explicit"
+                if r["case"] == "rods out hot"
+                and r["compact_model"] == "explicit"
                 and r["model_revision"] == p.MODEL_REVISION]
     return float(rows[-1]["k_eff"]), float(rows[-1]["sigma"])
 

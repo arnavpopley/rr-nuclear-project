@@ -101,6 +101,13 @@ generation. All three must be below 3.
 | 2026-12-04 | As above with MATRIX_DENSITY=1.74 | `python core.py --set MATRIX_DENSITY=1.74` | 1.27785 +/- 0.00074 | 8.55% | 0.35, 1.70, 0.34: pass | Matrix 1.74 to 1.45 g/cm3 is worth -194 +/- 64 pcm (3.0 sigma). Sum of the two, +1,097 pcm, matches the r1 to r2 homogenised change, +1,052 pcm |
 | 2026-12-04 | **Core, rods out, explicit TRISO, model r2 (reference)** | `python core.py --explicit` | **1.30952 +/- 0.00078** | 8.79% | 1.04, 0.66, 0.58: pass | 14.5 min (870.6 s), same settings and seed. Excess reactivity 23,636 +/- 45 pcm. r1 to r2 is +865 +/- 68 pcm. Explicit minus homogenised (r2) 2,087 +/- 64 pcm. Run folder `runs/core_UCO_15.5_explicit_r2`; the r1 folder is kept |
 
+## Decay heat results log (`decay_heat.py`, no OpenMC)
+
+| Date | Case | Command | Result | Notes |
+|---|---|---|---|---|
+| 2026-12-04 | DLOFC, reference and six one-at-a-time sensitivities, r3 core | `python decay_heat.py` | Peak fuel 1,313 C at 8.8 h; vessel 394 C. **Passes** the 1,600 C limit | Sensitivities: unirradiated graphite 1,088 C; 8e25 n/m2 1,335 C; no margin 1,254 C; Way-Wigner 1,256 C; axial peaking 1.6 1,411 C; initial fuel 1,100 C 1,468 C. Power that just reaches 1,600 C: 69.7 MWt (8.70 W/cm3). Energy balance error below 1e-12. 7.9 min. Axial peaking 1.4 and helium temperatures are placeholders |
+| 2026-12-04 | MHTGR-350 check | `python decay_heat.py --mhtgr` | 1,453 C at 90 h (peaking 1.0); 1,879 C at 105 h (1.4) | Published about 1,370 C at 55 h ([K89]); the model reads high, as expected without axial conduction |
+
 ## Lessons log
 
 | Date | What we found | What we did about it |

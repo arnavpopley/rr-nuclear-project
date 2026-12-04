@@ -104,11 +104,9 @@ def load(poison=False):
 
 def core_reference():
     """Return (k, sigma) of the explicit rods-out core, this revision."""
-    with open("results/core_keff.csv") as f:
-        rows = [r for r in csv.DictReader(f)
-                if r["case"] == "rods out" and r["compact_model"] == "explicit"
-                and r["model_revision"] == p.MODEL_REVISION]
-    return float(rows[-1]["k_eff"]), float(rows[-1]["sigma"])
+    import feedback
+
+    return feedback.reference_point()
 
 
 def lifetime(days, k_core):

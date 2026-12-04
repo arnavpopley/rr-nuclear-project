@@ -317,3 +317,37 @@ Entry format:
 - **Likely question, and the answer:** "Why not count the reserve
   shutdown system?" It is a backup; the rods alone pass, and with the
   pellets the margin is about 20,000 pcm more.
+
+## D011: Decay heat model: ANS-1973 curve plus 10%, 1D radial at the peak plane
+
+- **Date:** 4 Dec 2026
+- **Decision:** For the depressurised loss of forced cooling, use the
+  tabulated ANS-5.1/N18.6 curve for long operation times 1.10, and a 1D
+  radial conduction model at the plane of peak power with no axial
+  conduction, irradiated H-451 conductivity (3e25 n/m2), and radiation
+  only (no gas conduction or convection) across the gaps and from the
+  vessel to a 30 C RCCS.
+- **Requirement:** S8, A4
+- **Options considered:** Way-Wigner with the operating time; the ANS
+  curve fit of Glasstone and Sesonske; the tabulated curve. 2D r-z
+  model; 1D at the peak plane.
+- **Evidence:** `tests/test_decay_heat.py`: the fit is 4-8% below the
+  table between 1e3 and 1e5 s, and the solver matches the Bessel
+  series for a cooling cylinder within 1%. MHTGR-350 check
+  (`python decay_heat.py --mhtgr`): 1,453 C at 90 h at the average
+  plane against about 1,370 C at 55 h published ([K89]), so the model
+  reads high, as a model without axial conduction should.
+- **Why:** The table is the standard itself, long operation covers any
+  refuelling interval, and every simplification errs on the hot side.
+- **Effect:** `results/decay_heat_summary.csv`: peak 1,313 C at 8.8 h,
+  273 C under the limit; the vessel peaks at 394 C. The largest
+  sensitivity is the initial fuel temperature (1,100 C start gives
+  1,468 C), which depends on teammate helium temperatures.
+- **Confidence and what would change it:** Medium. Axial peaking (task
+  7) and the helium temperatures from the power cycle owner are still
+  placeholders. Depends on teammate input.
+- **Likely question, and the answer:** "Why does the peak come at 9
+  hours, not 2-3 days as in the MHTGR?" The core is small (0.82 m
+  equivalent radius against 1.75 m), so heat reaches the reflector in
+  hours; the peak is set by stored heat and the first hours of decay
+  heat.
