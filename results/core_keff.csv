@@ -1,0 +1,3 @@
+case,kernel,enrichment_wt_pct,compact_model,fuel_blocks,k_eff,sigma
+rods out,UCO,15.5,homogenised,90,1.2578271117284416,0.0007084368788098002
+rods out,UCO,15.5,explicit,90,1.2948471616861017,0.0008390541722424652
