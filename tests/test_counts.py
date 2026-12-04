@@ -39,7 +39,8 @@ def test_block_lattice_matches_count():
 
 def test_core_column_counts():
     counts = core.count_columns()
-    assert counts == {"control": 7, "fuel": 18, "reflector": 36}
+    # D009: centre plus all 18 sites of ring 3.
+    assert counts == {"control": 19, "fuel": 18, "reflector": 24}
     rings = p.CORE_COLUMN_RINGS
     assert sum(counts.values()) == 1 + 3 * rings * (rings + 1)
 
@@ -114,6 +115,7 @@ def test_core_graphite_mass_hand_value():
     cylinder = math.pi * 170.0 ** 2 * height
     holes = 90 * (210 * math.pi * 0.635 ** 2 + 102 * math.pi * 0.794 ** 2
                   + 6 * math.pi * 0.635 ** 2) * 79.3
-    control = 7 * 3 * math.pi * 6.15 ** 2 * 5 * 79.3
+    control = 19 * 3 * math.pi * 6.15 ** 2 * 5 * 79.3
+    holes += 90 * 6 * math.pi * 0.635 ** 2 * 79.3  # poison holes, D010
     graphite, _ = inventory.core_masses()
     assert graphite == pytest.approx((cylinder - holes - control) * 1.85)

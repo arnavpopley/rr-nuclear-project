@@ -245,3 +245,75 @@ Entry format:
 - **Likely question, and the answer:** "Why cold and xenon-free?"
   Because that is the most reactive state the shut-down core can be
   in, so a margin there covers every other shut-down state.
+
+## D009: Nineteen control columns: the centre plus all 18 first-ring reflector sites
+
+- **Date:** 4 Dec 2026
+- **Decision:** Put an HTTR-type control column (two rods and a reserve
+  shutdown channel) at every site of the first reflector ring (18) as
+  well as the centre, instead of the centre plus six corners. 19 rod
+  pairs in all. Replaces the control layout of D006.
+- **Requirement:** S3, S4, S5, S1
+- **Options considered:** Keep 7 columns; 90% B-10 rods; count the
+  reserve shutdown pellets as part of the shutdown mechanism; put
+  control columns inside the fuel rings (fewer fuel columns, higher
+  power density, worse for S8); 19 columns.
+- **Evidence:** Homogenised scoping, cold, `results/accidents.csv`
+  (r2 rows tagged with the option). Baseline rods in: k = 1.140, rod
+  worth about 12,600 pcm against about 24,900 pcm cold excess; the
+  centre pair alone is worth about 7,800 pcm. One change at a time,
+  rods in cold: 19 columns k = 0.949 (worth about 29,300 pcm); reserve
+  pellets k = 1.094; 90% B-10 k = 1.126. HTTR uses 16 rod pairs, 9 of
+  them in the reflector, for 30 fuel columns ([H] p.70); the MHTGR-350
+  uses 30 rods for 66 columns ([N] Table I.2).
+- **Why:** By far the largest gain, using a proven rod and column, with
+  no change to the fuel. Enriched boron adds little because the rods
+  are already nearly black to thermal neutrons.
+- **Effect:** 19 drive mechanisms for 18 fuel columns, more than the
+  reference plants per fuel column. The replaceable reflector ring is
+  all control columns. Stuck-rod scan: centre out k = 1.107, ring sites
+  0.951-0.957, so the centre stays the highest-worth pair and this
+  layout alone does not pass S5 (needs D010).
+- **Confidence and what would change it:** Medium. A full explicit
+  rod worth confirms it. Fewer columns would do if the excess were
+  lower (a lower enrichment, see task 4).
+- **Likely question, and the answer:** "Isn't 19 rod drives a lot?"
+  Yes for the core size; the alternative is less excess reactivity,
+  which D010 also buys, and the count can come down once the burn-up
+  study fixes the enrichment.
+
+## D010: Burnable poison in every fuel block, working loading 0.05
+
+- **Date:** 4 Dec 2026
+- **Decision:** Fit the MHTGR-350 lumped burnable poison (B4C particles
+  in graphite compacts, six corner holes per block) with a particle
+  packing fraction of 0.05, less than half the MHTGR value of 0.109.
+  Working value: task 5 sets the final loading from burn-up.
+- **Requirement:** S5, S3, S2
+- **Options considered:** No poison; MHTGR loading 0.109; 0.03; 0.05;
+  count the reserve shutdown pellets in the shutdown cases instead.
+- **Evidence:** Homogenised scoping with the D009 layout, cold unless
+  stated:
+
+  | Poison packing | Rods out hot | Centre stuck, rods only | Centre stuck, rods and pellets |
+  |---|---|---|---|
+  | 0.109 (7-column layout) | rods out cold 1.024 | | |
+  | 0.03 | 1.107 | 0.982 | 0.868 |
+  | 0.05 | 1.047 | 0.938 | 0.830 |
+
+  The homogenised model reads about 2,000-2,300 pcm low (D004), so
+  0.03 would fail the stuck-rod case with rods alone, and 0.109 would
+  leave the hot core subcritical.
+- **Why:** 0.05 lets the rods alone meet the stuck-rod case, so the
+  reserve pellets stay an independent backup not counted in S5, as in
+  the HTTR criterion. It keeps a hot excess (about 7,000 pcm explicit,
+  estimated) for xenon and operation, and the poison burns out to give
+  back reactivity later in life.
+- **Effect:** BOL excess falls; task 5 must check the shutdown margin
+  at the most reactive point in life, not only at BOL. Feedback and
+  depletion now use the poisoned core.
+- **Confidence and what would change it:** Low as a final value;
+  medium as a direction. The burn-up study sets it.
+- **Likely question, and the answer:** "Why not count the reserve
+  shutdown system?" It is a backup; the rods alone pass, and with the
+  pellets the margin is about 20,000 pcm more.

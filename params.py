@@ -17,8 +17,10 @@ Source keys (full citations and URLs in REFERENCES.md):
 # Tags run folders and result rows so a new model never overwrites the
 # files of an old one. r1: densities and coolant radius from memory
 # (runs to 4 Dec 2026, afternoon). r2: block graphite 1.85, compact
-# matrix 1.45, coolant hole radius 0.794, all cited (D001).
-MODEL_REVISION = "r2"
+# matrix 1.45, coolant hole radius 0.794, all cited (D001). r3: design
+# iteration 1 after the shutdown cases failed: 19 control columns and
+# burnable poison (D009, D010).
+MODEL_REVISION = "r3"
 
 # --- Power (PLACEHOLDER until the power cycle is fixed) ---------------
 ELECTRIC_POWER_MWE = 20.0  # Brief, Table 1
@@ -82,7 +84,9 @@ BP_BUFFER_RADIUS = 0.0118
 BP_OUTER_RADIUS = 0.0141  # PyC outer radius
 BP_COMPACT_RADIUS = 0.5715
 BP_HOLE_RADIUS = 0.635  # [N] Table I.3 "LBP gap radius"
-BP_PACKING_FRACTION = 0.109  # [S2] Table 1, MHTGR-350 value
+# Working value 0.05 (D010); MHTGR-350 uses 0.109 ([S2] Table 1),
+# which scoping showed leaves this core subcritical when hot.
+BP_PACKING_FRACTION = 0.05
 BP_KERNEL_ATOM_DENSITY = {"B10": 2.1400e-2, "B11": 8.6300e-2,
                           "C0": 2.6900e-2}
 BP_BUFFER_C_DENSITY = 5.0200e-2
@@ -96,10 +100,10 @@ BP_MATRIX_C_DENSITY = 7.2701e-2
 CORE_FUEL_RINGS = (1, 2)  # column rings that hold fuel
 # Positions along each side of the first reflector ring (ring 3) that
 # hold control columns: (0,) is the six corners; (0, 1, 2) is all 18.
-CONTROL_RING_OFFSETS = (0,)
+CONTROL_RING_OFFSETS = (0, 1, 2)  # D009: all 18 ring-3 sites
 # Burnable poison compacts in the six corner holes of every fuel block
 # (design choice, see DECISIONS.md).
-BURNABLE_POISON = False
+BURNABLE_POISON = True  # D010
 CORE_COLUMN_RINGS = 4  # outermost ring of replaceable blocks
 FUEL_BLOCKS_PER_COLUMN = 5  # active height = 5 x BLOCK_HEIGHT
 AXIAL_REFLECTOR_HEIGHT = 79.3  # top and bottom, one block each
@@ -157,8 +161,9 @@ WATER_SWEEP_DENSITIES = (0.02, 0.05, 0.1, 0.2, 0.4, 0.7, 0.998)
 SHUTDOWN_USES_RSS = False
 # PLACEHOLDER until accidents.py --water-sweep: full density.
 FLOOD_WATER_DENSITY = 0.998
-# PLACEHOLDER until accidents.py --stuck-rod-scan: the central column,
-# (ring, position) as in core.column_sites.
+# Highest-worth rod pair: the central column, (ring, position) as in
+# core.column_sites. From accidents.py --stuck-rod-scan (homogenised,
+# r3 layout): centre out k = 1.107 against 0.951-0.957 for ring sites.
 STUCK_ROD_SITE = (0, 0)
 
 # --- Core Monte Carlo settings ---------------------------------------

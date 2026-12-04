@@ -127,8 +127,11 @@ def test_water_fills_gas_spaces():
                                 n_points=N_POINTS)
     assert "helium" not in areas
     hand = 18 * (210 * GAP_AREA + 102 * COOLANT_AREA
-                 + 6 * SMALL_COOLANT_AREA) + 7 * 3 * math.pi * (
-                     p.CONTROL_HOLE_RADIUS ** 2)
+                 + 6 * SMALL_COOLANT_AREA
+                 + 6 * math.pi * (p.BP_HOLE_RADIUS ** 2
+                                  - p.BP_COMPACT_RADIUS ** 2)) + (
+        core.count_columns()["control"] * 3 * math.pi
+        * p.CONTROL_HOLE_RADIUS ** 2)
     assert_area(areas, "water", hand)
 
 

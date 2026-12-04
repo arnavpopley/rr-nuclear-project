@@ -101,6 +101,9 @@ def core_masses():
     cylinder = math.pi * p.CORE_OUTER_RADIUS ** 2 * height
     n_blocks = core_fuel_blocks()
     holes = n_blocks * block_hole_area() * p.BLOCK_HEIGHT
+    if p.BURNABLE_POISON:
+        holes += (n_blocks * block.count_sites(True)["poison"] * math.pi
+                  * p.BP_HOLE_RADIUS ** 2 * p.BLOCK_HEIGHT)
     control = (core.count_columns()["control"] * p.CONTROL_HOLES_PER_BLOCK
                * math.pi * p.CONTROL_HOLE_RADIUS ** 2 * core.active_height())
     graphite = (cylinder - holes - control) * p.GRAPHITE_DENSITY

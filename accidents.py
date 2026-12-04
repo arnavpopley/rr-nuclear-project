@@ -138,13 +138,16 @@ def water_sweep(homogenised, tag=""):
 
 
 def stuck_rod_scan(homogenised, tag=""):
-    """Withdraw one rod pair at a time: the centre, then one ring site.
+    """Withdraw one rod pair at a time, one site of each kind.
 
-    The six ring control columns are equivalent by symmetry, so one of
-    them stands for all six.
+    Control sites at the same ring and offset along a side are
+    equivalent by the core's six-fold symmetry, so one of each stands
+    for the rest.
     """
-    sites = core.column_sites("control")
-    for site in (sites[0], sites[1]):
+    kinds = {}
+    for ring, k in core.column_sites("control"):
+        kinds.setdefault((ring, k % max(ring, 1)), (ring, k))
+    for site in kinds.values():
         state = core.CoreState(fuel_temperature=COLD,
                                graphite_temperature=COLD, rods_in=True,
                                rss_in=p.SHUTDOWN_USES_RSS,
@@ -239,7 +242,12 @@ def main():
                         help="override params values (design scoping)")
     args = parser.parse_args()
     override = core.apply_overrides(args.set)
-    tag = f" [{override}]" if override else ""
+    # The flood density is a case input, kept in its own results column,
+    # so setting it does not rename the cases.
+    tagged = [x for x in args.set
+              if not x.startswith("FLOOD_WATER_DENSITY=")]
+    tag = f" [{', '.join(tagged)}]" if tagged else ""
+    del override
 
     if args.summary:
         summarise("homogenised" if args.homogenised else "explicit")
