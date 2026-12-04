@@ -194,7 +194,7 @@ def build_model(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT,
     settings.particles = p.PARTICLES
     settings.batches = p.BATCHES
     settings.inactive = p.INACTIVE_BATCHES
-    settings.temperature = {"method": "nearest", "tolerance": 1000}
+    settings.temperature = {"method": "interpolation"}
     extent = p.LATTICE_PITCH + p.FUEL_HOLE_RADIUS
     settings.source = openmc.IndependentSource(
         space=openmc.stats.Box((-extent, -extent, -half_height),

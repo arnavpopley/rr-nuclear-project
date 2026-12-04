@@ -35,8 +35,10 @@ assumption here with the date and the reason.
 | 2026-12-02 | Unit cell | 1 coolant + 2 fuel, reflective | Exact for an infinite lattice | Ignores block edges, rods and reflector |
 | 2026-12-02 | Homogenised compact scattering | Graphite S(a,b) on all carbon | OpenMC cannot mix S(a,b) materials | Includes SiC carbon; small bias, measured by explicit vs homogenised |
 | 2026-12-02 | U-234 content | OpenMC default U-234/U-235 ratio | add_element enrichment | Approximate above 5 wt%; minor effect on k |
-| 2026-12-03 | Cross-section library | ENDF/B-VII.1 (`nndc_data`), all data at 294 K | Only library installed; OpenMC log reports min and max data temperature 294 K | Temporary: k is too high (no Doppler broadening, cold graphite). Replace with official ENDF/B-VIII.0 multi-temperature library before the fuel decision and the temperature coefficient |
-| 2026-12-03 | Temperature treatment | Nearest, tolerance 1000 K | Lets the 900 K model run on 294 K data | Temporary: switch back to interpolation with the new library |
+| 2026-12-03 | Cross-section library | ENDF/B-VII.1 (`nndc_data`), all data at 294 K | Only library installed; OpenMC log reports min and max data temperature 294 K | Temporary: k is too high (no Doppler broadening, cold graphite). Replace with official ENDF/B-VIII.0 multi-temperature library before the fuel decision and the temperature coefficient. Superseded 2026-12-04 |
+| 2026-12-03 | Temperature treatment | Nearest, tolerance 1000 K | Lets the 900 K model run on 294 K data | Temporary: switch back to interpolation with the new library. Superseded 2026-12-04 |
+| 2026-12-04 | Cross-section library | Official OpenMC ENDF/B-VIII.0 HDF5 (`~/endfb-viii.0-hdf5`) | Neutron data at 250, 293.6, 600, 900, 1200 and 2500 K (openmc.org/data) | Current. All 2026-12-03 results used the old 294 K library and are trend-only |
+| 2026-12-04 | Temperature treatment | Interpolation between tabulated temperatures | Model temperatures (900 K) now fall inside the library range | Current |
 | 2026-12-03 | Source acceptance | `source_rejection_fraction = 0.001` | Kernels fill about 0.4% of the source box | Explicit TRISO only needs it; harmless otherwise |
 | 2026-12-02 | Geometry check | Rasterised material map | Areas match hand values within pixel size | Passed |
 
@@ -46,6 +48,7 @@ assumption here with the date and the reason.
 |---|---|---|---|
 | 2026-12-03 | UCO 15.5 wt%, explicit TRISO | 1.41561 +/- 0.00088 | 294 K data, 10,000 x 150 (50 inactive), leakage 0 |
 | 2026-12-03 | UCO 15.5 wt%, homogenised | 1.35760 +/- 0.00087 | Same settings, 63 s, 23,800 particles/s |
+| 2026-12-03 | Homogenised fuel sweep, 6 cases | See `results/fuel_sweep_homogenised.csv` | 294 K data. UO2 above UCO by about 0.005 at 15.5 and 19.75 wt%; gain per wt% falls from about 370 to 217 pcm (UO2) |
 
 ## Lessons log
 
