@@ -1,11 +1,9 @@
-# Core baseline v0.3 (5 Dec 2026)
+# Core baseline v0.4 (5 Dec 2026)
 
-Changes from v0.2 (shutdown cases forced a redesign, see DECISIONS.md
-D009, D010, D012): fuel loading 10% TRISO packing at 19.75 wt% (was
-35% at 15.5 wt%), burnable poison in every fuel block, 19 control
-columns (was 7). Uranium inventory, masses and burn-up rate below are
-updated. Neutronics numbers further down are from earlier designs and
-are being rerun.
+Changes from v0.3: TRISO packing 8% (was 10%), set by partial flooding
+(DECISIONS.md D013). Uranium inventory, particle count and burn-up rate
+are updated. Neutronics results below are all for this design (model
+r5), explicit TRISO.
 
 ## Design point
 
@@ -13,7 +11,7 @@ are being rerun.
 |---|---|---|
 | Electrical output | 20 MWe | Fixed by the brief |
 | Thermal power | 50 MWt | Assumes 40% cycle efficiency. **Nathan to confirm** |
-| Fuel | UCO TRISO, 19.75 wt% U-235 (HALEU), 425 um kernel, **10% packing** in the compact | Set by the flooding case (D012). **Helena: HALEU supply and burn-up limit needed** |
+| Fuel | UCO TRISO, 19.75 wt% U-235 (HALEU), 425 um kernel, **8% packing** in the compact | Set by the flooding case (D012, D013). **Helena: HALEU supply and burn-up limit needed** |
 | Fuel block | Hexagonal H-451 graphite at 1.85 g/cm3, 36 cm across flats, 79.3 cm tall, 210 fuel holes, 108 coolant holes | Reference: MHTGR-350 standard block, checked against the benchmark specification |
 | Core | 18 fuel columns x 5 blocks = 90 fuel blocks | Placeholder, to be tuned |
 | Active height | 3.97 m | Placeholder |
@@ -24,7 +22,7 @@ are being rerun.
 | Power density | 6.24 W/cm3 | Follows from the above |
 | Mean power per fuel block | 556 kW | Follows from the above |
 | Helium pressure | 7 MPa | Assumed. **Nathan to confirm** |
-| Temperatures | 900 K everywhere in the neutronics | Assumed. **Nathan to give inlet and outlet** |
+| Temperatures | 900 K everywhere at the design point; 293.6 K for the cold shutdown cases | Assumed. **Nathan to give inlet and outlet** |
 
 ## Numbers you can use now
 
@@ -32,10 +30,10 @@ are being rerun.
 |---|---|
 | Coolant flow area | 209.6 cm2 per block, 0.377 m2 for the core |
 | Coolant channels | 108 per column (102 at 15.9 mm, 6 at 12.7 mm), 1,944 in total |
-| Uranium loading | 2.32 kg per block, 209 kg in the core, of which 41 kg is U-235 |
-| TRISO particles | About 6.2 million per block |
-| Specific power | 239 kW per kg of uranium |
-| Burn-up rate | 87 GWd/tU for each year at full power |
+| Uranium loading | 1.86 kg per block, 167 kg in the core, of which 33 kg is U-235 |
+| TRISO particles | About 5.0 million per block |
+| Specific power | 299 kW per kg of uranium |
+| Burn-up rate | 109 GWd/tU for each year at full power |
 | Core envelope (graphite only) | 3.40 m diameter, 5.55 m tall |
 | Core mass (graphite and fuel only) | About 85 t (82 t graphite, 2.9 t fuel compacts) |
 | One fuel block | About 127 kg |
@@ -43,12 +41,26 @@ are being rerun.
 The envelope and mass cover the graphite core only. There is no vessel,
 core barrel, or shielding in them yet.
 
-## Neutronics results so far (900 K, ENDF/B-VIII.0, OpenMC)
+## Neutronics results so far (ENDF/B-VIII.0, OpenMC, explicit TRISO, r5)
 
-- Whole core, all rods out, explicit TRISO (v0.2 densities):
-  **k-effective 1.3095 +/- 0.0008**, leakage 8.8%. That is an excess
-  reactivity of about 23,600 pcm, which the control rods and burnable
-  poison must hold down. Rod worth and the accident cases are next.
+- Whole core, all rods out, 900 K: **k-effective 1.06394 +/- 0.00072**,
+  an excess reactivity of 6,010 +/- 63 pcm. Cold (293.6 K): 1.13700 +/-
+  0.00079.
+- Total rod worth: 47,141 +/- 155 pcm hot, 38,548 +/- 138 pcm cold.
+- Shutdown margins, all rods in, cold (pass needs k below 1; target
+  1,000 pcm):
+
+| Case | k-effective | Margin (pcm) |
+|---|---|---|
+| Nominal | 0.79052 +/- 0.00077 | 26,498 +/- 124 |
+| Flooded, worst water density (0.4 g/cm3) | 0.96259 +/- 0.00072 | 3,887 +/- 78 |
+| Helium removed | 0.78926 +/- 0.00071 | 26,701 +/- 114 |
+| Central rod pair stuck out | 0.94353 +/- 0.00075 | 5,985 +/- 84 |
+
+- Temperature coefficient, rods out: fuel -2.9 to -4.3 pcm/K, graphite
+  including thermal expansion -4.0 to -4.8 pcm/K, total -7.8 to -8.6
+  pcm/K from 293.6 to 1500 K. Negative throughout. Beginning of life
+  only.
 
 The fuel comparison below was run with the v0.1 densities. The
 differences between fuels still hold; the absolute values are about
@@ -79,13 +91,13 @@ Statistical uncertainty is about 0.001 on each value.
 
 - **Helena (fuel choice):** the table above is the neutronics input to
   your justification. Take the qualified burn-up limit for your chosen
-  fuel and divide by 25 GWd/tU per year. That is the longest a core
+  fuel and divide by 109 GWd/tU per year. That is the longest a core
   load can stay in at full power, before reactivity is considered.
 - **Nathan (power conversion, waste):** flow area, channel count,
   block power, and pressure are above. I need the cycle efficiency and
   the helium inlet and outlet temperatures back from you. Efficiency
   sets the thermal power, so it changes every number on this page.
-  For waste, 731 kg of uranium per core load and the burn-up rate
+  For waste, 167 kg of uranium per core load and the burn-up rate
   give the spent fuel per refuelling.
 - **Alan (transport, thermal storage):** envelope, mass, and block mass
   are above. The 3.40 m graphite diameter is before the vessel and
@@ -96,14 +108,11 @@ Statistical uncertainty is about 0.001 on each value.
 
 ## Not available yet, in the order it will arrive
 
-1. Core k-effective with leakage, rods out: done (above)
-2. Control rod worth and the three accident cases (flooding, loss of
-   coolant, one rod missing)
-3. Temperature coefficient of reactivity
-4. Core lifetime and refuelling interval
-5. Passive decay heat removal: peak fuel temperature against time
-6. Power distribution across the core
+1. Core lifetime and refuelling interval (burn-up runs going now)
+2. Burnable poison loading through life
+3. Power distribution across the core
+4. Passive decay heat removal, rerun for this design (the earlier
+   design passed: peak fuel 1,313 C against a 1,600 C limit)
 
-Items 3 and 4 are what the load-following and dispatch work needs.
-Item 5 may force a lower power density, which would change the core
-size on this page.
+Item 1 is what the load-following and dispatch work needs. With only
+6,000 pcm of excess reactivity, expect short cycles.
