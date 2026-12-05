@@ -128,7 +128,7 @@ Homogenised rows are scoping only; every row is in `results/accidents.csv`.
 | 2026-12-05 | **r5** | Helium removed, rods in, cold (S4) | same | 0.78926 +/- 0.00071 | **26,701 +/- 114** | **Pass** |
 | 2026-12-05 | **r5** | Centre rod pair stuck out, cold (S5) | same | 0.94353 +/- 0.00075 | **5,985 +/- 84** | **Pass**, meets the 1,000 pcm target |
 
-Total rod worth (r5): 47,141 +/- 158 pcm hot, 38,548 +/- 145 pcm cold.
+Total rod worth (r5): 47,141 +/- 155 pcm hot, 38,548 +/- 138 pcm cold.
 Figure: `figures/accidents_explicit_r5.png`.
 
 The r2 design fails by far more than any statistical or modelling
