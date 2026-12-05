@@ -231,7 +231,7 @@ def make_column_lattice(columns, overrides=None):
     return lattice
 
 
-def build_model(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT,
+def build_model(kernel=None, enrichment=None,
                 homogenised=True, state=CoreState(), fuel=None,
                 poison=None):
     """Return the OpenMC model of the whole core in the given state.

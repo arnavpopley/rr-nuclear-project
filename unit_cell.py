@@ -24,7 +24,7 @@ import openmc.model
 import params as p
 
 
-def make_materials(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT,
+def make_materials(kernel=None, enrichment=None,
                    fuel_temperature=p.FUEL_TEMPERATURE,
                    graphite_temperature=p.GRAPHITE_TEMPERATURE,
                    coolant_temperature=p.COOLANT_TEMPERATURE):
@@ -34,6 +34,9 @@ def make_materials(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT,
     round each compact and, in the core, empty control rod holes. A
     caller may swap it for water or None (void) before building.
     """
+    # Defaults are read at call time so params overrides take effect.
+    kernel = kernel or p.KERNEL_MATERIAL
+    enrichment = enrichment or p.ENRICHMENT_WT_PCT
     if not 0.0 < enrichment < 20.0:
         raise ValueError("Enrichment must be between 0 and 20 wt%.")
 
@@ -230,7 +233,7 @@ def make_settings(extent, half_height):
     return settings
 
 
-def build_model(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT,
+def build_model(kernel=None, enrichment=None,
                 homogenised=False):
     """Return the full OpenMC model of the unit cell."""
     mats = make_materials(kernel, enrichment)

@@ -42,8 +42,7 @@ def particles_per_block():
             / particle_volume())
 
 
-def heavy_metal_per_block(kernel=p.KERNEL_MATERIAL,
-                          enrichment=p.ENRICHMENT_WT_PCT):
+def heavy_metal_per_block(kernel=None, enrichment=None):
     """Return (uranium mass, U-235 mass) in one fuel block in grams."""
     fuel = unit_cell.make_materials(kernel, enrichment)["fuel"]
     fuel.volume = particles_per_block() * kernel_volume()

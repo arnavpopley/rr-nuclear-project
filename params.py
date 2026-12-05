@@ -19,8 +19,9 @@ Source keys (full citations and URLs in REFERENCES.md):
 # (runs to 4 Dec 2026, afternoon). r2: block graphite 1.85, compact
 # matrix 1.45, coolant hole radius 0.794, all cited (D001). r3: design
 # iteration 1 after the shutdown cases failed: 19 control columns and
-# burnable poison (D009, D010).
-MODEL_REVISION = "r3"
+# burnable poison (D009, D010). r4: design iteration 2 after flooding
+# failed: packing 0.10, 19.75 wt%, poison 0.02 (D012).
+MODEL_REVISION = "r4"
 
 # --- Power (PLACEHOLDER until the power cycle is fixed) ---------------
 ELECTRIC_POWER_MWE = 20.0  # Brief, Table 1
@@ -29,7 +30,7 @@ THERMAL_POWER_MWT = ELECTRIC_POWER_MWE / CYCLE_EFFICIENCY
 
 # --- Fuel kernel (PLACEHOLDER: fuel choice comes from the sweep) ------
 KERNEL_MATERIAL = "UCO"  # "UCO" or "UO2"
-ENRICHMENT_WT_PCT = 15.5  # wt% U-235, must stay below 20 (HALEU)
+ENRICHMENT_WT_PCT = 19.75  # wt% U-235, HALEU limit; D012 (was 15.5)
 # UCO: [N] Table I.4 (10.5 g/cm3). UO2: typical value, not checked.
 KERNEL_DENSITY = {"UCO": 10.5, "UO2": 10.4}
 
@@ -50,7 +51,9 @@ PYC_DENSITY = 1.90  # [S2] Table 2: 9.5263E-02 C at/b-cm; [N] 1.9
 SIC_DENSITY = 3.20  # [N] Table I.4
 
 # --- Fuel compact -----------------------------------------------------
-PACKING_FRACTION = 0.35  # [N] Table I.4, [S2] Table 1 (design choice)
+# D012: 0.10 so the lattice is over-moderated and flooding lowers k.
+# The MHTGR-350 uses 0.35 ([N] Table I.4, [S2] Table 1).
+PACKING_FRACTION = 0.10
 COMPACT_RADIUS = 0.6225  # [N] Table I.4, [S2] Table 1
 # Compact matrix for neutronics: [S2] Table 2 and Table D-1,
 # 7.2701E-02 C at/b-cm = 1.45 g/cm3. Was 1.74 until 4 Dec 2026, the
@@ -84,9 +87,9 @@ BP_BUFFER_RADIUS = 0.0118
 BP_OUTER_RADIUS = 0.0141  # PyC outer radius
 BP_COMPACT_RADIUS = 0.5715
 BP_HOLE_RADIUS = 0.635  # [N] Table I.3 "LBP gap radius"
-# Working value 0.05 (D010); MHTGR-350 uses 0.109 ([S2] Table 1),
-# which scoping showed leaves this core subcritical when hot.
-BP_PACKING_FRACTION = 0.05
+# Working value 0.02 (D012; was 0.05 in D010). MHTGR-350 uses 0.109
+# ([S2] Table 1), which would leave this core subcritical when hot.
+BP_PACKING_FRACTION = 0.02
 BP_KERNEL_ATOM_DENSITY = {"B10": 2.1400e-2, "B11": 8.6300e-2,
                           "C0": 2.6900e-2}
 BP_BUFFER_C_DENSITY = 5.0200e-2

@@ -194,7 +194,7 @@ def make_block_universe(mats, homogenised, stack_height=None,
     return openmc.Universe(cells=[openmc.Cell(fill=lattice)])
 
 
-def build_model(kernel=p.KERNEL_MATERIAL, enrichment=p.ENRICHMENT_WT_PCT,
+def build_model(kernel=None, enrichment=None,
                 homogenised=True, poison=False):
     """Return the OpenMC model of one block in an infinite lattice."""
     mats = unit_cell.make_materials(kernel, enrichment)

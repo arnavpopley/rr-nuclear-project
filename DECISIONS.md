@@ -351,3 +351,41 @@ Entry format:
   equivalent radius against 1.75 m), so heat reaches the reflector in
   hours; the peak is set by stored heat and the first hours of decay
   heat.
+
+## D012: Over-moderated fuel loading: 10% packing at 19.75 wt%, poison 0.02
+
+- **Date:** 5 Dec 2026
+- **Decision:** Cut the TRISO packing fraction from 0.35 to 0.10, raise
+  enrichment from 15.5 to 19.75 wt% (the HALEU limit), and lower the
+  burnable poison packing to 0.02. Replaces the fuel loading of D002
+  and the poison loading of D010; keeps D009 (19 control columns).
+- **Requirement:** S3 (flooding), S4, S5, C2
+- **Options considered:** Keep 0.35 and add absorber (reserve pellets,
+  90% B-10): flooded k 1.228 and 1.223, homogenised. Packing 0.20 at
+  15.5 wt%: hot k 0.984, flooded 1.075. Packing 0.15 and 0.12 at 19.75
+  wt%, with and without poison: flooded 1.002 to 1.206. Packing 0.10 at
+  19.75 wt% with poison 0.02 or 0.03. Declare flooding not credible on
+  a dry site (rejected: the brief asks for it, D008).
+- **Evidence:** `results/accidents.csv` scan rows (homogenised), then
+  explicit for the chosen point: rods out hot k = 1.11620 +/- 0.00077,
+  flooded (full density, rods in, cold) k = 0.95823 +/- 0.00065, a
+  margin of 4,359 +/- 70 pcm. Homogenised the same two were 1.086 and
+  0.972.
+- **Why:** At 35% packing the lattice is under-moderated, so water adds
+  moderation next to the fuel and rods in the columns cannot reach the
+  extra thermal neutrons. With far less fuel per unit of graphite the
+  lattice is over-moderated: water then mainly absorbs, and the poison
+  inside each block gains worth when the spectrum softens. 19.75 wt%
+  restores the excess that the smaller fuel load loses.
+- **Effect:** Uranium falls to roughly 210 kg (from 731), so specific
+  power and burn-up rate rise about 3.5 times and the core lifetime
+  shortens: tasks 4 and 5 measure it. HALEU at 19.75 wt% is the fuel
+  the US programmes plan to supply, but supply is thinner than for
+  lower enrichments (A9). Every r3 and earlier result is superseded as
+  a design value.
+- **Confidence and what would change it:** Medium. The water sweep and
+  all seven explicit cases follow. A short lifetime may push towards a
+  slightly higher packing with more poison, bounded by flooding.
+- **Likely question, and the answer:** "Why so little fuel?" Because
+  the brief requires subcriticality when flooded, and only an
+  over-moderated lattice gets there with rods outside the fuel.
