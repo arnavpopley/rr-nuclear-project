@@ -441,3 +441,7 @@ Entry format:
 - **Likely question, and the answer:** "Why stop at 60 MWd/kg when TRISO
   is qualified far beyond that?" The reactivity limit is reached first;
   the run only needs to pass the point where the core becomes subcritical.
+- **Amendment, 5 Dec 2026 11:10:** the full run slowed to about 8 min
+  per transport solve (the laptop throttles under sustained load), so
+  each case takes about 5.5 h to 60 MWd/kg. Arnav approved runs past
+  the 4 h limit; both cases run the full range above.
