@@ -298,6 +298,21 @@ DEPLETION_CHAIN = "data/chain/chain_endfb80_thermal.xml"
 # Arnav approved runs past the 4 h limit on 5 Dec.
 DEPLETION_STEPS_MWD_KG = (0.1, 0.4, 0.5, 1.0, 1.0, 2.0, 2.0, 3.0) + (
     2.5,) * 4 + (5.0,) * 8
+# Power distribution tallies (power.py). Radial pixels of 1 cm, about
+# 1/36 of a column width, so a pixel straddling two columns moves very
+# little power; one axial layer per fuel block for the block map, and
+# 8 cm axial bins (50 over the active height) for the axial profile.
+POWER_PIXEL_CM = 1.0
+POWER_AXIAL_BINS = 50
+
+# Burnt-fuel core runs (core.build_model): None = fresh fuel; an integer
+# = the depletion step whose kernel (and B4C) compositions replace the
+# fresh ones, from the block run with or without poison as built.
+BURNT_STEP = None
+# Keep Xe-135 in burnt fuel. False for shutdown cases: xenon decays
+# within days of shutdown, so leaving it out is conservative. Sm-149
+# only grows after shutdown, so keeping the operating value is too.
+BURNT_XENON = True
 # Monte Carlo settings per depletion transport solve (block model).
 DEPLETION_PARTICLES = 5000
 DEPLETION_BATCHES = 70

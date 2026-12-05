@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import openmc
+import openmc.deplete
 
 import block
 import params as p
@@ -315,7 +316,52 @@ def build_model(kernel=None, enrichment=None,
     mesh.upper_right = (extent, extent, half_active)
     mesh.dimension = (8, 8, 10)
     settings.entropy_mesh = mesh
-    return openmc.Model(geometry=geometry, settings=settings)
+    model = openmc.Model(geometry=geometry, settings=settings)
+    if p.BURNT_STEP is not None:
+        if homogenised:
+            raise ValueError("Burnt fuel needs explicit particles: the "
+                             "depleted material is the kernel.")
+        apply_burnt(model, p.BURNT_STEP, poison, p.BURNT_XENON)
+    return model
+
+
+def burnt_materials(step, poison):
+    """Return {name: Material} of the depleted kernels at one step.
+
+    The compositions come from the block depletion run of depletion.py,
+    with or without poison as the core is built.
+    """
+    import block as block_module
+    import depletion  # imported here: depletion imports this module
+
+    folder = depletion.run_dir(poison)
+    results = openmc.deplete.Results(folder / "depletion_results.h5")
+    mats = results.export_to_materials(
+        step, path=str(folder / "materials.xml"))
+    names = block_module.depletable_volumes(poison)
+    return {m.name: m for m in mats if m.name in names}
+
+
+def apply_burnt(model, step, poison, xenon=True):
+    """Replace every kernel composition in model with the burnt one."""
+    burnt = burnt_materials(step, poison)
+    replaced = set()
+    for mat in model.geometry.get_all_materials().values():
+        source = burnt.get(mat.name)
+        if source is None:
+            continue
+        for nuclide in list(mat.nuclides):
+            mat.remove_nuclide(nuclide.name)
+        for nuclide in source.nuclides:
+            if nuclide.name == "Xe135" and not xenon:
+                continue
+            mat.add_nuclide(nuclide.name, nuclide.percent,
+                            nuclide.percent_type)
+        mat.set_density("sum")
+        replaced.add(mat.name)
+    missing = set(burnt) - replaced
+    if missing:
+        raise ValueError(f"Burnt materials not found in the core: {missing}")
 
 
 def column_centre(site):

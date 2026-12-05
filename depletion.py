@@ -5,24 +5,28 @@ at the core-average specific power with openmc.deplete and the
 ENDF/B-VIII.0 thermal-spectrum chain. Every kernel in the block shares
 one fuel material, so the composition is the block average.
 
-The core's k-effective over life is estimated from the block's
-k-infinity by keeping the beginning-of-life ratio
-    k_core(t) = k_block(t) * k_core(0) / k_block(0),
-which assumes the leakage and the reflector's effect do not change with
-burn-up. The lifetime is the time at which k_core reaches 1 (hot, all
-rods out, equilibrium xenon). `--check-core` tests the ratio by running
-the full core with the burnt fuel composition.
+The core's k-effective over life is found two ways:
+- directly (`--core-series`): the full explicit core, hot, all rods out,
+  with every kernel (and B4C particle) given the block's burnt
+  composition at each step. This is the reported value. It keeps the
+  block-average composition everywhere, so it ignores the spatial
+  spread of burn-up across the core.
+- by the ratio estimate k_core(t) = k_block(t) * k_core(0) / k_block(0),
+  which assumes leakage does not change with burn-up. The direct series
+  tests it.
+The lifetime is the time at which k_core reaches 1 (hot, all rods out,
+equilibrium xenon).
 
 Usage:
     python depletion.py --scope           # time one step, then stop
     python depletion.py                   # full burn-up, no poison
+    python depletion.py --poison          # full burn-up, with poison
+    python depletion.py --core-series --poison   # full core each step
     python depletion.py --summary         # tables, lifetime, figure
-    python depletion.py --check-core STEP # full core at a burnt step
 """
 
 import argparse
 import csv
-import math
 import os
 import time
 from pathlib import Path
@@ -102,11 +106,99 @@ def load(poison=False):
     return days, burnup, keff[:, 0], keff[:, 1]
 
 
-def core_reference():
-    """Return (k, sigma) of the explicit rods-out core, this revision."""
+def core_reference(poison=True):
+    """Return (k, sigma) of the fresh explicit core, hot, rods out.
+
+    With poison (the design) it is the "rods out hot" case of
+    accidents.py; without, the `core.py --explicit --set
+    BURNABLE_POISON=False` run. None if that run is not in the results.
+    """
     import feedback
 
-    return feedback.reference_point()
+    if poison == p.BURNABLE_POISON:
+        return feedback.reference_point()
+    with open("results/core_keff.csv") as f:
+        rows = [r for r in csv.DictReader(f)
+                if r["case"] == "rods out (BURNABLE_POISON=False)"
+                and r["compact_model"] == "explicit"
+                and r["model_revision"] == p.MODEL_REVISION]
+    if not rows:
+        return None
+    return float(rows[-1]["k_eff"]), float(rows[-1]["sigma"])
+
+
+def series_path(poison):
+    """Return the results file of the direct core series."""
+    tag = "with_poison" if poison else "no_poison"
+    return Path(f"results/depletion_core_{tag}_{p.MODEL_REVISION}.csv")
+
+
+def load_series(poison):
+    """Return arrays (days, burnup, k, sigma) of the direct core series,
+    the latest row of each step, or None if there is none."""
+    path = series_path(poison)
+    if not path.exists():
+        return None
+    rows = {}
+    with open(path) as f:
+        for row in csv.DictReader(f):
+            rows[int(row["step"])] = row
+    steps = sorted(rows)
+    return tuple(np.array([float(rows[i][key]) for i in steps])
+                 for key in ("days", "burnup_mwd_kg", "k_eff", "sigma"))
+
+
+def summarise(cases=(False, True)):
+    """Write the burn-up tables and figure; print lifetimes."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fig, ax = plt.subplots(figsize=(7, 4))
+    for poison in cases:
+        if not (run_dir(poison) / "depletion_results.h5").exists():
+            continue
+        tag = "with poison" if poison else "no poison"
+        days, burnup, k, s = load(poison)
+        reference = core_reference(poison)
+        k_core = s_core = np.full_like(k, np.nan)
+        if reference is not None:
+            k_core0, s_core0 = reference
+            k_core = k * k_core0 / k[0]
+            s_core = k_core * np.hypot(s / k, s_core0 / k_core0)
+        path = Path(f"results/depletion_{tag.replace(' ', '_')}_"
+                    f"{p.MODEL_REVISION}.csv")
+        with open(path, "w", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(["days", "burnup_mwd_kg", "k_block", "sigma",
+                             "k_core_ratio_est", "sigma_core"])
+            for row in zip(days, burnup, k, s, k_core, s_core):
+                writer.writerow([f"{row[0]:.2f}", f"{row[1]:.3f}",
+                                 f"{row[2]:.5f}", f"{row[3]:.5f}",
+                                 f"{row[4]:.5f}", f"{row[5]:.5f}"])
+        ax.plot(burnup, k, "--", lw=1, label=f"block k-inf, {tag}")
+        if reference is not None:
+            report(f"{tag}, ratio estimate", days, k_core)
+            ax.plot(burnup, k_core, ":", lw=1,
+                    label=f"core, ratio estimate, {tag}")
+        direct = load_series(poison)
+        if direct is not None:
+            d_days, d_burnup, d_k, d_s = direct
+            report(f"{tag}, full core", d_days, d_k, d_s)
+            ax.errorbar(d_burnup, d_k, yerr=3 * d_s, capsize=2, ms=3,
+                        marker="o", label=f"full core (3 sigma), {tag}")
+    ax.axhline(1.0, color="k", lw=1)
+    ax.set_xlabel("Burn-up (MWd/kgU)")
+    ax.set_ylabel("k")
+    sec = ax.secondary_xaxis(
+        "top", functions=(lambda b: b / specific_power() * 1e3,
+                          lambda d: d * specific_power() / 1e3))
+    sec.set_xlabel("Full-power days")
+    ax.legend(fontsize=7)
+    fig.tight_layout()
+    fig.savefig(f"figures/depletion_{p.MODEL_REVISION}.png", dpi=150)
+    plt.close(fig)
 
 
 def lifetime(days, k_core):
@@ -118,79 +210,60 @@ def lifetime(days, k_core):
     return None
 
 
-def summarise(cases=(False, True)):
-    """Write the burn-up table and figure; print lifetimes."""
-    import matplotlib
+def report(label, days, k_core, sigma=None):
+    """Print when k_core reaches 1, with a 3-sigma range if given."""
+    end = lifetime(days, k_core)
+    if end is None:
+        print(f"{label}: k_core stays above 1 to {days[-1]:.0f} d")
+        return
+    text = (f"{label}: k_core reaches 1 at {end:.1f} full-power days "
+            f"({end * specific_power() / 1e3:.2f} MWd/kg)")
+    if sigma is not None:
+        low = lifetime(days, k_core - 3 * sigma)
+        high = lifetime(days, k_core + 3 * sigma)
+        text += f", 3-sigma range {low:.1f} to {high:.1f} d" if (
+            low is not None and high is not None) else ""
+    print(text)
 
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
 
-    k_core0, s_core0 = core_reference()
-    fig, ax = plt.subplots(figsize=(7, 4))
-    for poison in cases:
-        if not (run_dir(poison) / "depletion_results.h5").exists():
-            continue
-        days, burnup, k, s = load(poison)
-        ratio = k_core0 / k[0]
-        k_core = k * ratio
-        s_core = k_core * np.hypot(s / k, s_core0 / k_core0)
-        tag = "with poison" if poison else "no poison"
-        path = Path(f"results/depletion_{tag.replace(' ', '_')}_"
-                    f"{p.MODEL_REVISION}.csv")
-        with open(path, "w", newline="") as f:
+def core_series(poison=True, steps=None):
+    """Run the full explicit core with the burnt fuel of each step.
+
+    Hot, all rods out, equilibrium xenon. Appends to series_path(poison)
+    and to results/run_checks.csv.
+    """
+    days, burnup, k_block, _ = load(poison)
+    steps = range(len(days)) if steps is None else steps
+    path = series_path(poison)
+    new_file = not path.exists()
+    for step in steps:
+        p.BURNT_STEP = step
+        try:
+            model = core.build_model(homogenised=False, poison=poison)
+        finally:
+            p.BURNT_STEP = None
+        tag = "poison" if poison else "nopoison"
+        folder = RUN_ROOT / (f"depletion_core_{tag}_step{step}_"
+                             f"{p.MODEL_REVISION}")
+        os.makedirs(folder, exist_ok=True)
+        sp_path = model.run(cwd=folder, output=False)
+        row = checks.check_statepoint(sp_path)
+        with open("results/run_checks.csv", "a", newline="") as f:
+            csv.DictWriter(f, fieldnames=row.keys()).writerow(row)
+        with open(path, "a", newline="") as f:
             writer = csv.writer(f)
-            writer.writerow(["days", "burnup_mwd_kg", "k_block", "sigma",
-                             "k_core_est", "sigma_core"])
-            for row in zip(days, burnup, k, s, k_core, s_core):
-                writer.writerow([f"{row[0]:.2f}", f"{row[1]:.3f}",
-                                 f"{row[2]:.5f}", f"{row[3]:.5f}",
-                                 f"{row[4]:.5f}", f"{row[5]:.5f}"])
-        end = lifetime(days, k_core)
-        if end is None:
-            print(f"{tag}: k_core stays above 1 to {days[-1]:.0f} d")
-        else:
-            print(f"{tag}: k_core reaches 1 at {end:.0f} full-power days "
-                  f"({end / 365.25:.2f} years, "
-                  f"{end * specific_power() / 1e3:.1f} MWd/kg)")
-        ax.errorbar(burnup, k_core, yerr=3 * s_core, capsize=2, ms=3,
-                    marker="o", label=f"core estimate, {tag}")
-        ax.plot(burnup, k, "--", lw=1, label=f"block k-inf, {tag}")
-    ax.axhline(1.0, color="k", lw=1)
-    ax.set_xlabel("Burn-up (MWd/kgU)")
-    ax.set_ylabel("k")
-    sec = ax.secondary_xaxis(
-        "top", functions=(lambda b: b / specific_power() * 1e3 / 365.25,
-                          lambda y: y * 365.25 * specific_power() / 1e3))
-    sec.set_xlabel("Full-power years")
-    ax.legend(fontsize=7)
-    fig.tight_layout()
-    fig.savefig(f"figures/depletion_{p.MODEL_REVISION}.png", dpi=150)
-    plt.close(fig)
-
-
-def check_core(step, poison=False):
-    """Run the full explicit core with the burnt fuel of one step."""
-    results = openmc.deplete.Results(run_dir(poison)
-                                     / "depletion_results.h5")
-    mats = results.export_to_materials(step)
-    fuel = next(m for m in mats if m.name == "UCO kernel")
-    model = core.build_model(homogenised=False, fuel=fuel)
-    folder = RUN_ROOT / f"depletion_core_check_step{step}_{p.MODEL_REVISION}"
-    os.makedirs(folder, exist_ok=True)
-    sp_path = model.run(cwd=folder, output=False)
-    row = checks.check_statepoint(sp_path)
-    days, burnup, k, s = load(poison)
-    k_core0, s_core0 = core_reference()
-    est = k[step] * k_core0 / k[0]
-    est_s = est * math.hypot(s[step] / k[step], s_core0 / k_core0)
-    d, ds = checks.reactivity_difference(est, est_s, row["k_eff"],
-                                         row["sigma"])
-    print(f"Step {step} ({burnup[step]:.1f} MWd/kg): core run "
-          f"{row['k_eff']:.5f} +/- {row['sigma']:.5f}, ratio estimate "
-          f"{est:.5f} +/- {est_s:.5f}, difference {d:+.0f} +/- {ds:.0f} "
-          f"pcm")
-    with open("results/run_checks.csv", "a", newline="") as f:
-        csv.DictWriter(f, fieldnames=row.keys()).writerow(row)
+            if new_file:
+                writer.writerow(["step", "days", "burnup_mwd_kg", "k_block",
+                                 "k_eff", "sigma", "checks_pass",
+                                 "run_dir"])
+                new_file = False
+            writer.writerow([step, f"{days[step]:.2f}",
+                             f"{burnup[step]:.3f}", f"{k_block[step]:.5f}",
+                             f"{row['k_eff']:.5f}", f"{row['sigma']:.5f}",
+                             row["pass"], str(folder)])
+        print(f"Step {step} ({burnup[step]:.1f} MWd/kg, {days[step]:.1f} "
+              f"d): core k = {row['k_eff']:.5f} +/- {row['sigma']:.5f}  "
+              f"checks {row['pass']}", flush=True)
 
 
 def main():
@@ -198,12 +271,13 @@ def main():
     parser.add_argument("--scope", action="store_true")
     parser.add_argument("--poison", action="store_true")
     parser.add_argument("--summary", action="store_true")
-    parser.add_argument("--check-core", type=int, default=None)
+    parser.add_argument("--core-series", action="store_true")
+    parser.add_argument("--steps", nargs="*", type=int, default=None)
     args = parser.parse_args()
     if args.summary:
         summarise()
-    elif args.check_core is not None:
-        check_core(args.check_core, args.poison)
+    elif args.core_series:
+        core_series(args.poison, args.steps)
     else:
         elapsed = run(args.poison, args.scope)
         print(f"Elapsed {elapsed / 60:.1f} min")

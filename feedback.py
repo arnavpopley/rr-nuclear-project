@@ -37,6 +37,16 @@ import core
 import params as p
 
 RESULTS = Path("results/feedback.csv")
+
+
+def suffix():
+    """Return "" for fresh fuel, or "_step<N>" with burnt fuel."""
+    return "" if p.BURNT_STEP is None else f"_step{p.BURNT_STEP}"
+
+
+def results_path():
+    """Return the results file for the current fuel state."""
+    return RESULTS.with_name(f"feedback{suffix()}.csv")
 FIELDS = ["series", "temperature", "fuel_t", "graphite_t", "expansion",
           "packing_seed", "k_eff", "sigma", "checks_pass",
           "model_revision", "run_dir", "runtime_s"]
@@ -111,7 +121,7 @@ def run_point(series, temperature, homogenised=False):
 
     mode = "homogenised" if homogenised else "explicit"
     run_dir = (Path("runs") / f"feedback_{series}_{temperature:g}_{mode}_"
-               f"{p.MODEL_REVISION}")
+               f"{p.MODEL_REVISION}{suffix()}")
     os.makedirs(run_dir, exist_ok=True)
     statepoint = model.run(cwd=run_dir, output=False)
     check = checks.check_statepoint(statepoint)
@@ -124,8 +134,8 @@ def run_point(series, temperature, homogenised=False):
            "model_revision": p.MODEL_REVISION, "run_dir": str(run_dir),
            "runtime_s": check["runtime_s"]}
     RESULTS.parent.mkdir(exist_ok=True)
-    new_file = not RESULTS.exists()
-    with open(RESULTS, "a", newline="") as f:
+    new_file = not results_path().exists()
+    with open(results_path(), "a", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=FIELDS)
         if new_file:
             writer.writeheader()
@@ -159,8 +169,17 @@ def reference_point():
     """Return (k, sigma) of the 900 K reference, rods out, explicit.
 
     It is the "rods out hot" case of accidents.py: the same model and
-    seed, so it is not run twice.
+    seed, so it is not run twice. With burnt fuel it is the full-core
+    run of the same step from `depletion.py --core-series --poison`.
     """
+    if p.BURNT_STEP is not None:
+        import depletion
+
+        days, burnup, k, s = depletion.load_series(True)
+        with open(depletion.series_path(True)) as f:
+            steps = [int(r["step"]) for r in csv.DictReader(f)]
+        i = sorted(set(steps)).index(p.BURNT_STEP)
+        return float(k[i]), float(s[i])
     with open("results/accidents.csv") as f:
         rows = [r for r in csv.DictReader(f)
                 if r["case"] == "rods out hot"
@@ -172,7 +191,7 @@ def reference_point():
 def load_series():
     """Return {series: {temperature: (k, sigma)}}, shared points filled."""
     data = {s: {} for s in ("fuel", "graphite", "expanded", "packing")}
-    with open(RESULTS) as f:
+    with open(results_path()) as f:
         for r in csv.DictReader(f):
             if r["model_revision"] == p.MODEL_REVISION:
                 data[r["series"]][float(r["temperature"])] = (
@@ -233,7 +252,8 @@ def summarise():
                          "delta_rho_pcm": round(a * (t2 - t1)),
                          "delta_sigma_pcm": round(s * (t2 - t1)),
                          "resolved_3sigma": abs(a) > 3 * s})
-    with open("results/feedback_coefficients.csv", "w", newline="") as f:
+    with open(f"results/feedback_coefficients{suffix()}.csv", "w",
+              newline="") as f:
         writer = csv.DictWriter(f, fieldnames=out_rows[0].keys())
         writer.writeheader()
         writer.writerows(out_rows)
@@ -273,7 +293,8 @@ def summarise():
     axes[1].legend(fontsize=7)
     fig.tight_layout()
     Path("figures").mkdir(exist_ok=True)
-    fig.savefig(f"figures/feedback_{p.MODEL_REVISION}.png", dpi=150)
+    fig.savefig(f"figures/feedback_{p.MODEL_REVISION}{suffix()}.png",
+                dpi=150)
     plt.close(fig)
 
 
@@ -283,7 +304,11 @@ def main():
                         default=["fuel", "graphite", "expanded",
                                  "packing"])
     parser.add_argument("--summary", action="store_true")
+    parser.add_argument("--set", nargs="*", default=[],
+                        metavar="NAME=VALUE",
+                        help="override params values, e.g. BURNT_STEP")
     args = parser.parse_args()
+    core.apply_overrides(args.set)
     if args.summary:
         summarise()
         return
