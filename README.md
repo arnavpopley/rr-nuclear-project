@@ -101,6 +101,22 @@ generation. All three must be below 3.
 | 2026-12-04 | As above with MATRIX_DENSITY=1.74 | `python core.py --set MATRIX_DENSITY=1.74` | 1.27785 +/- 0.00074 | 8.55% | 0.35, 1.70, 0.34: pass | Matrix 1.74 to 1.45 g/cm3 is worth -194 +/- 64 pcm (3.0 sigma). Sum of the two, +1,097 pcm, matches the r1 to r2 homogenised change, +1,052 pcm |
 | 2026-12-04 | **Core, rods out, explicit TRISO, model r2 (reference)** | `python core.py --explicit` | **1.30952 +/- 0.00078** | 8.79% | 1.04, 0.66, 0.58: pass | 14.5 min (870.6 s), same settings and seed. Excess reactivity 23,636 +/- 45 pcm. r1 to r2 is +865 +/- 68 pcm. Explicit minus homogenised (r2) 2,087 +/- 64 pcm. Run folder `runs/core_UCO_15.5_explicit_r2`; the r1 folder is kept |
 
+## Shutdown results log (`accidents.py`)
+
+Margin = -rho = (1 - k)/k in pcm; pass if k + 3 sigma < 1 (D008).
+Homogenised rows are scoping only; every row is in `results/accidents.csv`.
+
+| Date | Design | Case | Command | k_eff | Margin (pcm) | Verdict |
+|---|---|---|---|---|---|---|
+| 2026-12-04 | r2 (7 columns, no poison) | Rods in cold, explicit | `python accidents.py --cases "rods in cold" "stuck rod"` | 1.16992 +/- 0.00083 | -14,524 +/- 60 | **Failed** |
+| 2026-12-04 | r2 | Central pair stuck, cold, explicit | same command | 1.28300 +/- 0.00083 | -22,058 +/- 51 | **Failed** |
+| 2026-12-04 | r2 | Rods in hot / helium removed cold, homogenised | `python accidents.py --homogenised --cases ...` | 1.071 / 1.137 | | Failed (scoping) |
+
+The r2 design fails by far more than any statistical or modelling
+uncertainty, so its flooded and helium-removed cases were scoped
+(homogenised) rather than run explicitly; explicit runs went to the
+redesign (D009, D010), where every case is run.
+
 ## Decay heat results log (`decay_heat.py`, no OpenMC)
 
 | Date | Case | Command | Result | Notes |
