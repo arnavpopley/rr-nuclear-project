@@ -129,12 +129,54 @@ Homogenised rows are scoping only; every row is in `results/accidents.csv`.
 | 2026-12-05 | **r5** | Centre rod pair stuck out, cold (S5) | same | 0.94353 +/- 0.00075 | **5,985 +/- 84** | **Pass**, meets the 1,000 pcm target |
 
 Total rod worth (r5): 47,141 +/- 155 pcm hot, 38,548 +/- 138 pcm cold.
+Finer water points (r5, homogenised, `python accidents.py --homogenised
+--set "WATER_SWEEP_DENSITIES=(0.3, 0.5)" --water-sweep`): k 0.96042 +/-
+0.00072 at 0.3 g/cm3 and 0.96052 +/- 0.00076 at 0.5, against 0.96562 +/-
+0.00067 at 0.4. 0.4 g/cm3 is the worst density sampled, so the explicit
+flooded case stands.
 Figure: `figures/accidents_explicit_r5.png`.
 
 The r2 design fails by far more than any statistical or modelling
 uncertainty, so its flooded and helium-removed cases were scoped
 (homogenised) rather than run explicitly; explicit runs went to the
 redesign (D009, D010), where every case is run.
+
+## Feedback results log (`feedback.py`)
+
+r5 core, rods out, explicit TRISO, 10,000 particles x 250 batches (100
+inactive) per point. One temperature changes at a time; the other stays
+at 900 K. "Expanded" moves graphite temperature together with its
+thermal expansion (density and every graphite length, fuel mass kept).
+Coefficient = reactivity difference / temperature difference; every
+interval is resolved at 3 sigma. Command: `python feedback.py --series
+fuel graphite expanded packing`, then `python feedback.py --summary`.
+Table: `results/feedback_coefficients.csv`; figure:
+`figures/feedback_r5.png`.
+
+| Date | Interval (K) | Fuel (pcm/K) | Graphite (pcm/K) | Graphite with expansion (pcm/K) | Total, fuel + expanded graphite (pcm/K) |
+|---|---|---|---|---|---|
+| 2026-12-05 | 293.6-600 | -4.12 +/- 0.29 | -3.46 +/- 0.31 | -3.97 +/- 0.30 | **-8.09 +/- 0.42** |
+| 2026-12-05 | 600-900 | -4.29 +/- 0.30 | -4.62 +/- 0.31 | -4.30 +/- 0.33 | **-8.59 +/- 0.44** |
+| 2026-12-05 | 900-1200 | -3.90 +/- 0.32 | -4.16 +/- 0.32 | -4.48 +/- 0.34 | **-8.38 +/- 0.47** |
+| 2026-12-05 | 1200-1500 | -2.95 +/- 0.32 | -4.33 +/- 0.33 | -4.82 +/- 0.34 | **-7.77 +/- 0.47** |
+
+- Second TRISO packing seed minus the reference, 900 K: -9 +/- 90 pcm.
+  The particle arrangement does not change k at this precision.
+- Sanity: the isothermal rods-out change from 293.6 K to 900 K
+  (accidents runs, both explicit) is -6,039 +/- 88 pcm, about -10 pcm/K.
+  Fuel and graphite moved separately sum to -4,997 pcm over the same
+  range; the two effects are not additive (each shifts the spectrum the
+  other acts on), so the isothermal value is the one to quote for a
+  uniform heat-up. The MHTGR-350 supercell gives -4,057 pcm cold to hot
+  ([R] p.63); r5 is over-moderated and carries poison, which both raise
+  the graphite term.
+- The total is the sum of two separately measured effects; it is not a
+  run of both heated together.
+- Two fuel points (1200 K, 1500 K) flagged on the entropy level test
+  (z 3.46 and 4.04; k by generation z 0.40 and 0.32). The 25-batch
+  window means are flat to +/- 0.006 from batch 26 on, and the flag
+  comes from one high window just before the active batches start.
+  Kept; see the lessons log.
 
 ## Decay heat results log (`decay_heat.py`, no OpenMC)
 
@@ -165,3 +207,5 @@ redesign (D009, D010), where every case is run.
 | 2026-12-05 | Function defaults such as `enrichment=p.ENRICHMENT_WT_PCT` are bound when the module loads, so a later params override is silently ignored. Caught before any run used it, when planning the first enrichment override | Defaults now `None` and read at call time; a test build at 19.75 wt% confirmed the U-235 atom fraction 0.200 |
 | 2026-12-04 | A new model run would have overwritten the user's reference statepoint, because run folders were named by case only | Run folders and result rows now carry `params.MODEL_REVISION` |
 | 2026-12-04 | Bug: the homogenised compact took its temperature from `params.FUEL_TEMPERATURE` (900 K) instead of the core state, so the first three homogenised "cold" scoping cases had cold graphite but hot fuel. Caught by the sanity check: rods-out cold minus hot came out +7 +/- 61 pcm, where the MHTGR-350 supercell gives -4,057 pcm cold to hot ([R] p.63). Explicit runs were never affected | Fixed in `unit_cell.make_homogenised_compact`; `tests/test_geometry.py` now checks every material's temperature against the core state for both compact models. The three rows in `results/accidents.csv` (homogenised, before 20:17) are superseded and their run folders moved to `runs/superseded_homog_fuel_at_900K/` |
+| 2026-12-05 | The entropy level test flagged two of the twelve explicit feedback runs, both in the hot-fuel series. Each time the high window is the last inactive one, and the active windows are flat | Kept both after inspecting the windows (the k by generation test passed). Lesson: with ten 25-batch windows the 3-sigma entropy test fires on ordinary scatter often enough that every flag needs a look, not an automatic rerun |
+| 2026-12-05 | The depletion scope run took 13.3 min for one CECM step (three transport solves, about 4.4 min each). The planned 30 steps to 120 MWd/kg would have taken about 4.5 h per case, over the 4 h limit | Cut the burn-up range to 60 MWd/kg in 20 steps (D014), about 3 h per case. At 299 W/gU that is still 200 days, well past where the r5 core is expected to run out |

@@ -291,9 +291,11 @@ RADIAL_CELL_SIZE = 1.0  # cm, finite-volume cell size in graphite
 # REFERENCES.md), kept in data/ (git-ignored).
 DEPLETION_CHAIN = "data/chain/chain_endfb80_thermal.xml"
 # Burn-up steps in MWd/kgHM: short steps while xenon and samarium build
-# up, then 5 MWd/kg (about 73 full-power days at 68.4 W/gU).
-DEPLETION_STEPS_MWD_KG = (0.1, 0.4, 0.5, 1.0, 1.0, 2.0, 2.5, 2.5) + (
-    5.0,) * 22
+# up, finer steps up to 20 MWd/kg where the r5 core is expected to run
+# out, then 5 MWd/kg to 60 MWd/kg. 20 steps = 41 transport solves, about
+# 3 h at the 4.4 min per solve measured by `depletion.py --scope` (D014).
+DEPLETION_STEPS_MWD_KG = (0.1, 0.4, 0.5, 1.0, 1.0, 2.0, 2.0, 3.0) + (
+    2.5,) * 4 + (5.0,) * 8
 # Monte Carlo settings per depletion transport solve (block model).
 DEPLETION_PARTICLES = 5000
 DEPLETION_BATCHES = 70

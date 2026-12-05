@@ -100,3 +100,5 @@ rods in cold,explicit,293.6,293.6,helium,,True,,0.79052,0.00077,26498,124,True,T
 flooded,explicit,293.6,293.6,water,0.4,True,,0.96259,0.00072,3887,78,True,True,True,r5,runs/accident_flooded_explicit_r5,179.0
 helium removed,explicit,293.6,293.6,void,,True,,0.78926,0.00071,26701,114,True,True,True,r5,runs/accident_helium_removed_explicit_r5,263.4
 stuck rod,explicit,293.6,293.6,helium,,True,0-0,0.94353,0.00075,5985,84,True,True,True,r5,runs/accident_stuck_rod_explicit_r5,282.1
+"water sweep 0.3 [WATER_SWEEP_DENSITIES=(0.3, 0.5)]",homogenised,293.6,293.6,water,0.3,True,,0.96042,0.00072,4121,78,True,True,True,r5,runs/accident_water_sweep_0p3__WATER_SWEEP_DENSITIES__0p3__0p5___homogenised_r5,57.2
+"water sweep 0.5 [WATER_SWEEP_DENSITIES=(0.3, 0.5)]",homogenised,293.6,293.6,water,0.5,True,,0.96052,0.00076,4110,82,True,True,True,r5,runs/accident_water_sweep_0p5__WATER_SWEEP_DENSITIES__0p3__0p5___homogenised_r5,58.6

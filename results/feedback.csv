@@ -1,0 +1,14 @@
+series,temperature,fuel_t,graphite_t,expansion,packing_seed,k_eff,sigma,checks_pass,model_revision,run_dir,runtime_s
+fuel,293.6,293.6,900.0,1.0,1,1.09362,0.00076,True,r5,runs/feedback_fuel_293.6_explicit_r5,355.2
+fuel,600.0,600.0,900.0,1.0,1,1.07872,0.00073,True,r5,runs/feedback_fuel_600_explicit_r5,354.0
+fuel,1200.0,1200.0,900.0,1.0,1,1.05086,0.00081,False,r5,runs/feedback_fuel_1200_explicit_r5,360.3
+fuel,1500.0,1500.0,900.0,1.0,1,1.04118,0.00068,False,r5,runs/feedback_fuel_1500_explicit_r5,374.5
+graphite,293.6,900.0,293.6,1.0,1,1.09237,0.00079,True,r5,runs/feedback_graphite_293.6_explicit_r5,309.7
+graphite,600.0,900.0,600.0,1.0,1,1.07988,0.00079,True,r5,runs/feedback_graphite_600_explicit_r5,335.6
+graphite,1200.0,900.0,1200.0,1.0,1,1.05,0.00077,True,r5,runs/feedback_graphite_1200_explicit_r5,377.3
+graphite,1500.0,900.0,1500.0,1.0,1,1.03588,0.00073,True,r5,runs/feedback_graphite_1500_explicit_r5,397.4
+expanded,600.0,900.0,600.0,1.001149,1,1.07806,0.00076,True,r5,runs/feedback_expanded_600_explicit_r5,337.4
+expanded,900.0,900.0,900.0,1.002274,1,1.06328,0.00083,True,r5,runs/feedback_expanded_900_explicit_r5,355.6
+expanded,1200.0,900.0,1200.0,1.003399,1,1.04831,0.00077,True,r5,runs/feedback_expanded_1200_explicit_r5,377.2
+expanded,1500.0,900.0,1500.0,1.004524,1,1.03265,0.00079,True,r5,runs/feedback_expanded_1500_explicit_r5,398.4
+packing,900.0,900.0,900.0,1.0,2,1.06384,0.00072,True,r5,runs/feedback_packing_900_explicit_r5,352.8

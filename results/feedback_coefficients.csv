@@ -1,0 +1,17 @@
+series,t1,t2,pcm_per_k,sigma,delta_rho_pcm,delta_sigma_pcm,resolved_3sigma
+fuel,293.6,600.0,-4.122,0.291,-1263,89,True
+fuel,600.0,900.0,-4.293,0.298,-1288,89,True
+fuel,900.0,1200.0,-3.9,0.324,-1170,97,True
+fuel,1200.0,1500.0,-2.949,0.322,-885,97,True
+graphite,293.6,600.0,-3.456,0.309,-1059,95,True
+graphite,600.0,900.0,-4.625,0.31,-1387,93,True
+graphite,900.0,1200.0,-4.159,0.315,-1248,94,True
+graphite,1200.0,1500.0,-4.327,0.325,-1298,97,True
+expanded,293.6,600.0,-3.966,0.304,-1215,93,True
+expanded,600.0,900.0,-4.298,0.328,-1289,98,True
+expanded,900.0,1200.0,-4.477,0.338,-1343,101,True
+expanded,1200.0,1500.0,-4.822,0.34,-1447,102,True
+total (fuel + expanded graphite),293.6,600.0,-8.088,0.421,-2478,129,True
+total (fuel + expanded graphite),600.0,900.0,-8.591,0.443,-2577,133,True
+total (fuel + expanded graphite),900.0,1200.0,-8.376,0.468,-2513,140,True
+total (fuel + expanded graphite),1200.0,1500.0,-7.771,0.468,-2331,140,True

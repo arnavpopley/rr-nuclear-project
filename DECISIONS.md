@@ -417,3 +417,27 @@ Entry format:
 - **Likely question, and the answer:** "Why not count the reserve
   shutdown pellets?" They are in the control columns, which flooding
   decouples from the fuel: they only bought about 3,000 pcm.
+
+## D014: Depletion burn-up range 60 MWd/kg in 20 steps
+
+- **Date:** 5 Dec 2026
+- **Decision:** Burn the block to 60 MWd/kg in 20 steps (finer from 10
+  to 20 MWd/kg) instead of 120 MWd/kg in 30 steps.
+- **Requirement:** S2 (k over life); the CLAUDE.md limit of 4 h per run.
+- **Options considered:** Leave as is (about 4.5 h per case, needs a
+  yes); fewer particles per solve (larger error on k, which sets the
+  lifetime); shorter burn-up range (chosen).
+- **Evidence:** `python depletion.py --scope`: 13.3 min for one step,
+  three transport solves at 4.4 min. The block k fell from 1.719 to
+  1.683 in the first 0.1 MWd/kg (xenon). The r5 core is critical when
+  the block k falls to about 1.616 (k_core = k_block x 1.06394 /
+  1.71934), so the core runs out long before 60 MWd/kg (200 full-power
+  days at 299 W/gU).
+- **Why:** Keeps each run under the 4 h limit without loosening the
+  statistics on k.
+- **Effect:** No change to `BASELINE.md`. If the lifetime estimate lands
+  past about 50 MWd/kg, the range is extended by a restart.
+- **Confidence and what would change it:** High.
+- **Likely question, and the answer:** "Why stop at 60 MWd/kg when TRISO
+  is qualified far beyond that?" The reactivity limit is reached first;
+  the run only needs to pass the point where the core becomes subcritical.
