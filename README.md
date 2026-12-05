@@ -119,6 +119,18 @@ Homogenised rows are scoping only; every row is in `results/accidents.csv`.
 | 2026-12-05 | r4 (packing 0.10, 19.75 wt%, poison 0.02) | Water sweep, homogenised | `python accidents.py --homogenised --water-sweep` | peak 1.037 at 0.4 g/cm3 | | Failed (scoping): partial flooding is worst |
 | 2026-12-05 | r4 | Flooded at 0.4 g/cm3, explicit | `python accidents.py --cases flooded --set FLOOD_WATER_DENSITY=0.4` | 1.03635 +/- 0.00071 | -3,507 +/- 66 | **Failed** |
 
+| 2026-12-05 | r5 (packing 0.08, 19.75 wt%, poison 0.02, 19 columns) | Water sweep and stuck-rod scan, homogenised | `python accidents.py --homogenised --water-sweep` / `--stuck-rod-scan` | flooding peak 0.966 at 0.4 g/cm3; centre stuck 0.919, ring sites 0.770-0.775 | | Scoping: worst density 0.4, highest-worth pair the centre |
+| 2026-12-05 | **r5** | Rods out hot (reference) | `python accidents.py --set FLOOD_WATER_DENSITY=0.4` (all seven rows) | 1.06394 +/- 0.00072 | excess 6,010 +/- 63 | Checks flagged (entropy z 3.21, k_gen z 2.97): windows show the source settled by batch 26 and scatter after; kept |
+| 2026-12-05 | **r5** | Rods out cold | same | 1.13700 +/- 0.00079 | excess 12,050 +/- 61 | |
+| 2026-12-05 | **r5** | Rods in hot | same | 0.70856 +/- 0.00071 | 41,131 +/- 141 | **Pass** |
+| 2026-12-05 | **r5** | Rods in cold (nominal, S6) | same | 0.79052 +/- 0.00077 | 26,498 +/- 124 | **Pass** |
+| 2026-12-05 | **r5** | Flooded, water 0.4 g/cm3, rods in, cold (S3) | same | 0.96259 +/- 0.00072 | **3,887 +/- 78** | **Pass**, meets the 1,000 pcm target |
+| 2026-12-05 | **r5** | Helium removed, rods in, cold (S4) | same | 0.78926 +/- 0.00071 | **26,701 +/- 114** | **Pass** |
+| 2026-12-05 | **r5** | Centre rod pair stuck out, cold (S5) | same | 0.94353 +/- 0.00075 | **5,985 +/- 84** | **Pass**, meets the 1,000 pcm target |
+
+Total rod worth (r5): 47,141 +/- 158 pcm hot, 38,548 +/- 145 pcm cold.
+Figure: `figures/accidents_explicit_r5.png`.
+
 The r2 design fails by far more than any statistical or modelling
 uncertainty, so its flooded and helium-removed cases were scoped
 (homogenised) rather than run explicitly; explicit runs went to the

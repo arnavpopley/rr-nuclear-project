@@ -22,12 +22,12 @@ met, in progress, not done.
 
 | ID | Requirement | Status | Evidence |
 |---|---|---|---|
-| S1 | Core design: geometry, moderator and reflector selection, control and shut-down mechanisms | in progress | `core.py`; rods not modelled yet |
+| S1 | Core design: geometry, moderator and reflector selection, control and shut-down mechanisms | in progress | `core.py`, `accidents.py`; 19 HTTR-type control columns with reserve shutdown channels, burnable poison (D009-D013) |
 | S2 | Criticality and burn-up calculations, reporting the effective multiplication factor over life, not only at beginning of life | in progress | Beginning of life only so far |
-| S3 | k-effective below unity with the shut-down mechanism inserted during reactor core water ingress and flooding | not done | |
-| S4 | k-effective below unity with the shut-down mechanism inserted during loss of coolant | not done | |
-| S5 | Reactor remains subcritical with a partial shut-down mechanism failure (one absent rod) | not done | |
-| S6 | Report the calculated reactivity margin in each of S3 to S5, not an assertion | not done | |
+| S3 | k-effective below unity with the shut-down mechanism inserted during reactor core water ingress and flooding | met (BOL) | r5 explicit, worst water density 0.4 g/cm3, cold: k = 0.96259 +/- 0.00072. README shutdown log. Through-life check pending (task 5) |
+| S4 | k-effective below unity with the shut-down mechanism inserted during loss of coolant | met (BOL) | r5 explicit, helium removed, cold: k = 0.78926 +/- 0.00071 |
+| S5 | Reactor remains subcritical with a partial shut-down mechanism failure (one absent rod) | met (BOL) | r5 explicit, highest-worth (central) pair out, cold: k = 0.94353 +/- 0.00075; rods only, reserve pellets not counted |
+| S6 | Report the calculated reactivity margin in each of S3 to S5, not an assertion | met (BOL) | Margins 3,887 +/- 78, 26,701 +/- 114, 5,985 +/- 84 pcm (`results/accidents.csv`) |
 | S7 | Thermal runaway physically precluded: temperature coefficient of reactivity (fuel Doppler broadening, moderator, and expansion feedback) quantified across the whole operating range and negative throughout | not done | |
 | S8 | Decay heat removed passively, with no operator action, no external power, and ideally no moving parts, for the full period over which it matters | not done | |
 | S9 | Shared: transport, installation, and decommissioning justified, including the mass and envelope of the shielding that travels with the unit; movable on a standard road or rail load | in progress | Graphite core envelope and mass only |

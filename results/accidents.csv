@@ -82,3 +82,21 @@ flooded [BP_PACKING_FRACTION=0.03],homogenised,293.6,293.6,water,0.4,True,,1.003
 "flooded [PACKING_FRACTION=0.08, BP_PACKING_FRACTION=0.02]",homogenised,293.6,293.6,water,0.4,True,,0.96562,0.00067,3560,71,True,True,True,r4,runs/accident_flooded__PACKING_FRACTION_0p08__BP_PACKING_FRACTION_0p02__homogenised_r4,59.7
 rods out hot [SHUTDOWN_USES_RSS=True],homogenised,900.0,900.0,helium,,False,,1.08617,0.00068,-7934,58,,,True,r4,runs/accident_rods_out_hot__SHUTDOWN_USES_RSS_True__homogenised_r4,120.3
 flooded [SHUTDOWN_USES_RSS=True],homogenised,293.6,293.6,water,0.4,True,,1.00661,0.0008,-657,79,False,False,True,r4,runs/accident_flooded__SHUTDOWN_USES_RSS_True__homogenised_r4,55.7
+water sweep 0.02,homogenised,293.6,293.6,water,0.02,True,,0.79928,0.0008,25113,125,True,True,True,r5,runs/accident_water_sweep_0p02_homogenised_r5,69.5
+water sweep 0.05,homogenised,293.6,293.6,water,0.05,True,,0.8389,0.00072,19203,103,True,True,True,r5,runs/accident_water_sweep_0p05_homogenised_r5,79.4
+water sweep 0.1,homogenised,293.6,293.6,water,0.1,True,,0.88628,0.00072,12831,92,True,True,True,r5,runs/accident_water_sweep_0p1_homogenised_r5,73.4
+water sweep 0.2,homogenised,293.6,293.6,water,0.2,True,,0.94056,0.00067,6319,76,True,True,True,r5,runs/accident_water_sweep_0p2_homogenised_r5,67.2
+water sweep 0.4,homogenised,293.6,293.6,water,0.4,True,,0.96562,0.00067,3560,71,True,True,True,r5,runs/accident_water_sweep_0p4_homogenised_r5,60.3
+water sweep 0.7,homogenised,293.6,293.6,water,0.7,True,,0.93526,0.00065,6922,74,True,True,True,r5,runs/accident_water_sweep_0p7_homogenised_r5,54.4
+water sweep 0.998,homogenised,293.6,293.6,water,0.998,True,,0.88466,0.00067,13038,85,True,True,True,r5,runs/accident_water_sweep_0p998_homogenised_r5,51.2
+stuck rod scan 0-0,homogenised,293.6,293.6,helium,,True,0-0,0.91859,0.00085,8863,101,True,True,True,r5,runs/accident_stuck_rod_scan_0-0_homogenised_r5,87.3
+stuck rod scan 3-0,homogenised,293.6,293.6,helium,,True,3-0,0.7703,0.00075,29820,127,True,True,True,r5,runs/accident_stuck_rod_scan_3-0_homogenised_r5,82.3
+stuck rod scan 3-1,homogenised,293.6,293.6,helium,,True,3-1,0.77482,0.00068,29063,113,True,True,True,r5,runs/accident_stuck_rod_scan_3-1_homogenised_r5,82.1
+stuck rod scan 3-2,homogenised,293.6,293.6,helium,,True,3-2,0.77451,0.00083,29114,138,True,True,False,r5,runs/accident_stuck_rod_scan_3-2_homogenised_r5,81.6
+rods out hot,explicit,900.0,900.0,helium,,False,,1.06394,0.00072,-6010,63,,,False,r5,runs/accident_rods_out_hot_explicit_r5,356.8
+rods out cold,explicit,293.6,293.6,helium,,False,,1.137,0.00079,-12050,61,,,True,r5,runs/accident_rods_out_cold_explicit_r5,297.4
+rods in hot,explicit,900.0,900.0,helium,,True,,0.70856,0.00071,41131,141,True,True,True,r5,runs/accident_rods_in_hot_explicit_r5,290.2
+rods in cold,explicit,293.6,293.6,helium,,True,,0.79052,0.00077,26498,124,True,True,True,r5,runs/accident_rods_in_cold_explicit_r5,265.6
+flooded,explicit,293.6,293.6,water,0.4,True,,0.96259,0.00072,3887,78,True,True,True,r5,runs/accident_flooded_explicit_r5,179.0
+helium removed,explicit,293.6,293.6,void,,True,,0.78926,0.00071,26701,114,True,True,True,r5,runs/accident_helium_removed_explicit_r5,263.4
+stuck rod,explicit,293.6,293.6,helium,,True,0-0,0.94353,0.00075,5985,84,True,True,True,r5,runs/accident_stuck_rod_explicit_r5,282.1
