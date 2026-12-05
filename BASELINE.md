@@ -1,14 +1,11 @@
-# Core baseline v0.2 (4 Dec 2026, evening)
+# Core baseline v0.3 (5 Dec 2026)
 
-Changes from v0.1: block and reflector graphite density corrected to
-1.85 g/cm3 and compact matrix to 1.45 g/cm3 (both cited from the
-MHTGR-350 benchmark); graphite and block masses, coolant area and the
-core k-effective updated to match. Geometry is unchanged.
-
-Working design point for the 20 MWe prismatic HTGR, data centre option.
-Use these numbers to start. They are a first pass and will move, so
-quote the version when you use them. Every value is in `params.py` in
-the `rr-nuclear-project` repo.
+Changes from v0.2 (shutdown cases forced a redesign, see DECISIONS.md
+D009, D010, D012): fuel loading 10% TRISO packing at 19.75 wt% (was
+35% at 15.5 wt%), burnable poison in every fuel block, 19 control
+columns (was 7). Uranium inventory, masses and burn-up rate below are
+updated. Neutronics numbers further down are from earlier designs and
+are being rerun.
 
 ## Design point
 
@@ -16,12 +13,13 @@ the `rr-nuclear-project` repo.
 |---|---|---|
 | Electrical output | 20 MWe | Fixed by the brief |
 | Thermal power | 50 MWt | Assumes 40% cycle efficiency. **Nathan to confirm** |
-| Fuel | UCO TRISO, 15.5 wt% U-235, 425 um kernel, 35% packing in the compact | Working case. **Helena to confirm** |
+| Fuel | UCO TRISO, 19.75 wt% U-235 (HALEU), 425 um kernel, **10% packing** in the compact | Set by the flooding case (D012). **Helena: HALEU supply and burn-up limit needed** |
 | Fuel block | Hexagonal H-451 graphite at 1.85 g/cm3, 36 cm across flats, 79.3 cm tall, 210 fuel holes, 108 coolant holes | Reference: MHTGR-350 standard block, checked against the benchmark specification |
 | Core | 18 fuel columns x 5 blocks = 90 fuel blocks | Placeholder, to be tuned |
 | Active height | 3.97 m | Placeholder |
 | Fuel region diameter | 1.65 m (equivalent) | Placeholder |
-| Control columns | 7 (1 central, 6 in the reflector) | Placeholder, rod study pending |
+| Control columns | 19 (1 central, 18 in the first reflector ring), HTTR rod pairs and reserve shutdown channels | Set by the stuck-rod case (D009) |
+| Burnable poison | B4C particle compacts in the 6 corner holes of every fuel block, 2% particle packing | Working value; burn-up study sets it (D012) |
 | Reflector | Graphite, 0.88 m at the side, 0.79 m top and bottom | Placeholder |
 | Power density | 6.24 W/cm3 | Follows from the above |
 | Mean power per fuel block | 556 kW | Follows from the above |
@@ -34,13 +32,13 @@ the `rr-nuclear-project` repo.
 |---|---|
 | Coolant flow area | 209.6 cm2 per block, 0.377 m2 for the core |
 | Coolant channels | 108 per column (102 at 15.9 mm, 6 at 12.7 mm), 1,944 in total |
-| Uranium loading | 8.1 kg per block, 731 kg in the core, of which 113 kg is U-235 |
-| TRISO particles | About 21.7 million per block |
-| Specific power | 68.4 kW per kg of uranium |
-| Burn-up rate | 25 GWd/tU for each year at full power |
+| Uranium loading | 2.32 kg per block, 209 kg in the core, of which 41 kg is U-235 |
+| TRISO particles | About 6.2 million per block |
+| Specific power | 239 kW per kg of uranium |
+| Burn-up rate | 87 GWd/tU for each year at full power |
 | Core envelope (graphite only) | 3.40 m diameter, 5.55 m tall |
-| Core mass (graphite and fuel only) | About 89 t (85 t graphite, 3.6 t fuel compacts) |
-| One fuel block | About 135 kg |
+| Core mass (graphite and fuel only) | About 85 t (82 t graphite, 2.9 t fuel compacts) |
+| One fuel block | About 127 kg |
 
 The envelope and mass cover the graphite core only. There is no vessel,
 core barrel, or shielding in them yet.

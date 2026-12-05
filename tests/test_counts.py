@@ -54,18 +54,20 @@ def test_core_fuel_blocks_and_power_density():
 
 
 def test_particles_per_block():
-    # 0.35 x 210 x pi x 0.6225^2 x 79.3 / (4/3 pi 0.04275^3)
-    hand = (0.35 * 210 * math.pi * 0.6225 ** 2 * 79.3
+    # pf x 210 x pi x 0.6225^2 x 79.3 / (4/3 pi 0.04275^3), pf = 0.10
+    hand = (0.10 * 210 * math.pi * 0.6225 ** 2 * 79.3
             / (4 / 3 * math.pi * 0.04275 ** 3))
     assert inventory.particles_per_block() == pytest.approx(hand)
-    assert inventory.particles_per_block() == pytest.approx(21.68e6,
-                                                            rel=1e-3)
+    assert hand == pytest.approx(6.194e6, rel=1e-3)
 
 
 def test_uranium_per_block():
-    uranium, u235 = inventory.heavy_metal_per_block("UCO", 15.5)
-    assert uranium == pytest.approx(8120.0, rel=2e-3)
-    assert u235 / uranium == pytest.approx(0.155, rel=1e-3)
+    # Kernel volume 6.194e6 x 4.0194e-5 cm3 at 10.5 g/cm3; U is about
+    # 88.8% of UC0.5O1.5 by mass.
+    uranium, u235 = inventory.heavy_metal_per_block("UCO", 19.75)
+    hand = 6.194e6 * 4 / 3 * math.pi * 0.02125 ** 3 * 10.5 * 0.888
+    assert uranium == pytest.approx(hand, rel=3e-3)
+    assert u235 / uranium == pytest.approx(0.1975, rel=1e-3)
 
 
 def test_coolant_flow_area():
