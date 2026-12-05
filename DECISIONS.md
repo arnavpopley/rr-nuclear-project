@@ -389,3 +389,31 @@ Entry format:
 - **Likely question, and the answer:** "Why so little fuel?" Because
   the brief requires subcriticality when flooded, and only an
   over-moderated lattice gets there with rods outside the fuel.
+
+## D013: Packing fraction 0.08: partial flooding is the bounding case
+
+- **Date:** 5 Dec 2026
+- **Decision:** Lower the TRISO packing from 0.10 to 0.08, keeping 19.75
+  wt% and poison 0.02. Replaces the packing in D012.
+- **Requirement:** S3
+- **Options considered:** At the worst water density of r4 (0.4 g/cm3),
+  homogenised: poison 0.03 (hot 1.016, flooded 1.003); packing 0.08
+  with poison 0.01 (1.146, 1.018) or 0.02 (1.038, 0.966); reserve
+  pellets counted (1.086, 1.007).
+- **Evidence:** r4 water sweep (homogenised): k 0.841 at 0.02 g/cm3,
+  peak 1.037 at 0.4, 0.972 at full density. Explicit r4 at 0.4 g/cm3:
+  k = 1.03635 +/- 0.00071, **failed**. Scan rows in
+  `results/accidents.csv`.
+- **Why:** Only the lower packing passes partial flooding. The scan
+  shows the worst flooded k tracks the hot excess: the flooding
+  requirement caps the reactivity the core can start with.
+- **Effect:** Uranium about 167 kg; hot excess estimated at about 6,500
+  pcm explicit; short cycles. The cycle length and the 100% availability
+  strategy now hinge on the burn-up results (tasks 4 and 5).
+- **Confidence and what would change it:** Medium; the r5 sweep and
+  explicit cases follow. A different block design (smaller coolant
+  holes, or poison designed to gain worth under flooding) could relax
+  the cap; that is outside this repo's fixed reference block.
+- **Likely question, and the answer:** "Why not count the reserve
+  shutdown pellets?" They are in the control columns, which flooding
+  decouples from the fuel: they only bought about 3,000 pcm.

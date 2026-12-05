@@ -20,8 +20,9 @@ Source keys (full citations and URLs in REFERENCES.md):
 # matrix 1.45, coolant hole radius 0.794, all cited (D001). r3: design
 # iteration 1 after the shutdown cases failed: 19 control columns and
 # burnable poison (D009, D010). r4: design iteration 2 after flooding
-# failed: packing 0.10, 19.75 wt%, poison 0.02 (D012).
-MODEL_REVISION = "r4"
+# failed: packing 0.10, 19.75 wt%, poison 0.02 (D012). r5: partial
+# flooding (0.4 g/cm3) failed r4; packing 0.08 (D013).
+MODEL_REVISION = "r5"
 
 # --- Power (PLACEHOLDER until the power cycle is fixed) ---------------
 ELECTRIC_POWER_MWE = 20.0  # Brief, Table 1
@@ -51,9 +52,9 @@ PYC_DENSITY = 1.90  # [S2] Table 2: 9.5263E-02 C at/b-cm; [N] 1.9
 SIC_DENSITY = 3.20  # [N] Table I.4
 
 # --- Fuel compact -----------------------------------------------------
-# D012: 0.10 so the lattice is over-moderated and flooding lowers k.
+# D012/D013: 0.08 so even partial flooding keeps the core subcritical.
 # The MHTGR-350 uses 0.35 ([N] Table I.4, [S2] Table 1).
-PACKING_FRACTION = 0.10
+PACKING_FRACTION = 0.08
 COMPACT_RADIUS = 0.6225  # [N] Table I.4, [S2] Table 1
 # Compact matrix for neutronics: [S2] Table 2 and Table D-1,
 # 7.2701E-02 C at/b-cm = 1.45 g/cm3. Was 1.74 until 4 Dec 2026, the

@@ -116,6 +116,9 @@ Homogenised rows are scoping only; every row is in `results/accidents.csv`.
 | 2026-12-05 | r3 variants | Flooded with reserve pellets also in; plus 90% B-10 | `... --cases flooded --set SHUTDOWN_USES_RSS=True [ROD_B10_ATOM_FRACTION=0.9]` | 1.228; 1.223 | | Failed: absorber in the control columns barely helps a flooded core |
 | 2026-12-05 | Packing and enrichment scan | Rods out hot and flooded, homogenised | `... --set PACKING_FRACTION=x ENRICHMENT_WT_PCT=y BP_PACKING_FRACTION=z` | see `results/accidents.csv` | | Packing 0.10, 19.75 wt%, poison 0.02: hot 1.086, flooded 0.972, centre stuck 0.959. Packing 0.12 and above: flooded above 1 |
 
+| 2026-12-05 | r4 (packing 0.10, 19.75 wt%, poison 0.02) | Water sweep, homogenised | `python accidents.py --homogenised --water-sweep` | peak 1.037 at 0.4 g/cm3 | | Failed (scoping): partial flooding is worst |
+| 2026-12-05 | r4 | Flooded at 0.4 g/cm3, explicit | `python accidents.py --cases flooded --set FLOOD_WATER_DENSITY=0.4` | 1.03635 +/- 0.00071 | -3,507 +/- 66 | **Failed** |
+
 The r2 design fails by far more than any statistical or modelling
 uncertainty, so its flooded and helium-removed cases were scoped
 (homogenised) rather than run explicitly; explicit runs went to the

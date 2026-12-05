@@ -63,3 +63,22 @@ flooded [SHUTDOWN_USES_RSS=True],homogenised,293.6,293.6,water,0.998,True,,1.227
 "flooded [PACKING_FRACTION=0.12, ENRICHMENT_WT_PCT=19.75, BP_PACKING_FRACTION=0.04]",homogenised,293.6,293.6,water,0.998,True,,1.0012,0.00071,-120,71,False,False,True,r3,runs/accident_flooded__PACKING_FRACTION_0p12__ENRICHMENT_WT_PCT_19p75__BP_PACKING_FRACTION_0p04__homogenised_r3,52.7
 "rods out hot [PACKING_FRACTION=0.10, ENRICHMENT_WT_PCT=19.75, BP_PACKING_FRACTION=0.02]",explicit,900.0,900.0,helium,,False,,1.1162,0.00077,-10410,62,,,True,r3,runs/accident_rods_out_hot__PACKING_FRACTION_0p10__ENRICHMENT_WT_PCT_19p75__BP_PACKING_FRACTION_0p02__explicit_r3,395.6
 "flooded [PACKING_FRACTION=0.10, ENRICHMENT_WT_PCT=19.75, BP_PACKING_FRACTION=0.02]",explicit,293.6,293.6,water,0.998,True,,0.95823,0.00065,4359,70,True,True,True,r3,runs/accident_flooded__PACKING_FRACTION_0p10__ENRICHMENT_WT_PCT_19p75__BP_PACKING_FRACTION_0p02__explicit_r3,160.5
+water sweep 0.02,homogenised,293.6,293.6,water,0.02,True,,0.84096,0.00074,18912,104,True,True,True,r4,runs/accident_water_sweep_0p02_homogenised_r4,72.5
+water sweep 0.05,homogenised,293.6,293.6,water,0.05,True,,0.88432,0.00073,13081,93,True,True,True,r4,runs/accident_water_sweep_0p05_homogenised_r4,84.5
+water sweep 0.1,homogenised,293.6,293.6,water,0.1,True,,0.93712,0.00078,6710,89,True,True,True,r4,runs/accident_water_sweep_0p1_homogenised_r4,80.3
+water sweep 0.2,homogenised,293.6,293.6,water,0.2,True,,0.99927,0.00075,73,76,False,False,False,r4,runs/accident_water_sweep_0p2_homogenised_r4,70.0
+water sweep 0.4,homogenised,293.6,293.6,water,0.4,True,,1.03742,0.00077,-3607,72,False,False,True,r4,runs/accident_water_sweep_0p4_homogenised_r4,62.5
+water sweep 0.7,homogenised,293.6,293.6,water,0.7,True,,1.01968,0.00078,-1930,75,False,False,True,r4,runs/accident_water_sweep_0p7_homogenised_r4,56.9
+water sweep 0.998,homogenised,293.6,293.6,water,0.998,True,,0.97208,0.00065,2873,69,True,True,True,r4,runs/accident_water_sweep_0p998_homogenised_r4,53.3
+stuck rod scan 0-0,homogenised,293.6,293.6,helium,,True,0-0,0.9585,0.0008,4330,87,True,True,True,r4,runs/accident_stuck_rod_scan_0-0_homogenised_r4,96.6
+stuck rod scan 3-0,homogenised,293.6,293.6,helium,,True,3-0,0.81052,0.00075,23378,115,True,True,True,r4,runs/accident_stuck_rod_scan_3-0_homogenised_r4,100.8
+stuck rod scan 3-1,homogenised,293.6,293.6,helium,,True,3-1,0.81479,0.00079,22731,120,True,True,True,r4,runs/accident_stuck_rod_scan_3-1_homogenised_r4,93.7
+flooded,explicit,293.6,293.6,water,0.4,True,,1.03635,0.00071,-3507,66,False,False,True,r4,runs/accident_flooded_explicit_r4,207.7
+rods out hot [BP_PACKING_FRACTION=0.03],homogenised,900.0,900.0,helium,,False,,1.01644,0.00072,-1617,69,,,False,r4,runs/accident_rods_out_hot__BP_PACKING_FRACTION_0p03__homogenised_r4,123.1
+flooded [BP_PACKING_FRACTION=0.03],homogenised,293.6,293.6,water,0.4,True,,1.00323,0.00079,-322,78,False,False,True,r4,runs/accident_flooded__BP_PACKING_FRACTION_0p03__homogenised_r4,58.9
+"rods out hot [PACKING_FRACTION=0.08, BP_PACKING_FRACTION=0.01]",homogenised,900.0,900.0,helium,,False,,1.14602,0.00079,-12742,60,,,True,r4,runs/accident_rods_out_hot__PACKING_FRACTION_0p08__BP_PACKING_FRACTION_0p01__homogenised_r4,129.7
+"flooded [PACKING_FRACTION=0.08, BP_PACKING_FRACTION=0.01]",homogenised,293.6,293.6,water,0.4,True,,1.01818,0.00066,-1786,64,False,False,True,r4,runs/accident_flooded__PACKING_FRACTION_0p08__BP_PACKING_FRACTION_0p01__homogenised_r4,58.8
+"rods out hot [PACKING_FRACTION=0.08, BP_PACKING_FRACTION=0.02]",homogenised,900.0,900.0,helium,,False,,1.03781,0.00073,-3643,68,,,False,r4,runs/accident_rods_out_hot__PACKING_FRACTION_0p08__BP_PACKING_FRACTION_0p02__homogenised_r4,128.3
+"flooded [PACKING_FRACTION=0.08, BP_PACKING_FRACTION=0.02]",homogenised,293.6,293.6,water,0.4,True,,0.96562,0.00067,3560,71,True,True,True,r4,runs/accident_flooded__PACKING_FRACTION_0p08__BP_PACKING_FRACTION_0p02__homogenised_r4,59.7
+rods out hot [SHUTDOWN_USES_RSS=True],homogenised,900.0,900.0,helium,,False,,1.08617,0.00068,-7934,58,,,True,r4,runs/accident_rods_out_hot__SHUTDOWN_USES_RSS_True__homogenised_r4,120.3
+flooded [SHUTDOWN_USES_RSS=True],homogenised,293.6,293.6,water,0.4,True,,1.00661,0.0008,-657,79,False,False,True,r4,runs/accident_flooded__SHUTDOWN_USES_RSS_True__homogenised_r4,55.7
