@@ -112,3 +112,6 @@ stuck rod,explicit,293.6,293.6,helium,,True,0-0,0.94353,0.00075,5985,84,True,Tru
 "flooded [BURNT_STEP=20, BURNT_XENON=False]",explicit,293.6,293.6,water,0.1,True,,0.86812,0.00079,15191,105,True,True,True,r5,runs/accident_flooded__BURNT_STEP_20__BURNT_XENON_False__explicit_r5,638.2
 "flooded [BURNT_STEP=20, BURNT_XENON=False]",explicit,293.6,293.6,water,0.05,True,,0.83422,0.00073,19873,104,True,True,True,r5,runs/accident_flooded__BURNT_STEP_20__BURNT_XENON_False__explicit_r5,677.4
 "flooded [BURNT_STEP=20, BURNT_XENON=False]",explicit,293.6,293.6,water,0.02,True,,0.80176,0.00074,24726,115,True,True,False,r5,runs/accident_flooded__BURNT_STEP_20__BURNT_XENON_False__explicit_r5,697.7
+flooded,explicit,293.6,293.6,water,0.2,True,,0.94551,0.00076,5763,85,True,True,True,r5,runs/accident_flooded_water0p2_explicit_r5,311.9
+flooded,explicit,293.6,293.6,water,0.3,True,,0.96097,0.00077,4061,83,True,True,True,r5,runs/accident_flooded_water0p3_explicit_r5,278.9
+"stuck rod [BURNT_STEP=20, BURNT_XENON=False, BURNT_NP239_DECAY=True]",explicit,293.6,293.6,helium,,True,0-0,0.95427,0.00079,4792,86,True,True,True,r5,runs/accident_stuck_rod__BURNT_STEP_20__BURNT_XENON_False__BURNT_NP239_DECAY_True__explicit_r5,1347.5

@@ -54,7 +54,7 @@ Regenerate the table with `python compute_record.py` (writes
   transport solves of the explicit block (predictor and corrector), and
   the poisoned block, with about 550 nuclides per burnt material, runs
   about twice as slow per solve as the fresh one.
-- Homogenised runs (about 1 minute each for the core) were used to scan
+- Homogenised runs (1-2 minutes each for the core) were used to scan
   designs and pick worst cases; every reported number was then rerun
   with explicit TRISO (about 10-15 minutes each for the core). Of the
   shutdown runs above, the homogenised scans are most of the count and
