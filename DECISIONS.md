@@ -540,3 +540,18 @@ Entry format:
   rerun. Neither removes the outage, so C4 needs a second unit either
   way.
 
+## D011 amendment and D008 note, 6 Dec 2026 (independent review)
+
+- **D011:** "every simplification errs on the hot side" was not
+  supported and is withdrawn. Known gaps that could run cold: the
+  ANS-1973 curve is for U-235 fission products only, so decay heat from
+  U-239 and Np-239 and the plutonium share of fissions at 100 MWd/kg
+  are not included (they use up part of the 10% margin); the cavity
+  cooling system is a fixed 30 C sink with no failure case; the
+  initial fuel temperature (900 C) does not match the 900 K neutronics
+  state. The vessel peak (383 C) has not been checked against a vessel
+  steel limit from a source. Logged in the README assumptions log.
+- **D008:** cold was taken as the bounding shutdown state using the
+  dry, rods-out temperature coefficient. The hot flooded and hot
+  stuck-rod cases are now run to test it (README shutdown log).
+

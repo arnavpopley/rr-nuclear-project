@@ -32,7 +32,8 @@ THERMAL_POWER_MWT = ELECTRIC_POWER_MWE / CYCLE_EFFICIENCY
 # --- Fuel kernel (PLACEHOLDER: fuel choice comes from the sweep) ------
 KERNEL_MATERIAL = "UCO"  # "UCO" or "UO2"
 ENRICHMENT_WT_PCT = 19.75  # wt% U-235, HALEU limit; D012 (was 15.5)
-# UCO: [N] Table I.4 (10.5 g/cm3). UO2: typical value, not checked.
+# UCO: [N] Table I.4 (10.5 g/cm3). UO2: PLACEHOLDER, typical value, not
+# checked against a source (UO2 is used only in the fuel sweep).
 KERNEL_DENSITY = {"UCO": 10.5, "UO2": 10.4}
 
 # --- TRISO particle geometry (MHTGR-350 benchmark UCO particle) ------
@@ -111,7 +112,9 @@ BURNABLE_POISON = True  # D010
 CORE_COLUMN_RINGS = 4  # outermost ring of replaceable blocks
 FUEL_BLOCKS_PER_COLUMN = 5  # active height = 5 x BLOCK_HEIGHT
 AXIAL_REFLECTOR_HEIGHT = 79.3  # top and bottom, one block each
-CORE_OUTER_RADIUS = 170.0  # outer edge of the permanent side reflector
+# Outer edge of the permanent side reflector. PLACEHOLDER: chosen to
+# give about 0.88 m of side reflector, not from a source or a study.
+CORE_OUTER_RADIUS = 170.0
 REFLECTOR_TEMPERATURE = 900.0  # PLACEHOLDER: same as the core for now
 
 # Control column: HTTR control rod guide column, [H] p.70, p.80 Table
@@ -142,7 +145,8 @@ ROD_ABSORBER_ATOM_DENSITY = {"B10": 6.3184e-3, "B11": 2.5432e-2,
 # 3.7 gives 0.199). The MHTGR rods use 90 wt% B-10 ([N] pp.22-23).
 ROD_B10_ATOM_FRACTION = 6.3184e-3 / (6.3184e-3 + 2.5432e-2)
 # Reserve shutdown pellets: same B4C/C as the rods ([H] p.75: 30 wt%
-# natural boron, 1.9 g/cm3) at 55% packing in the channel.
+# natural boron, 1.9 g/cm3) at 55% packing in the channel. The 55% is a
+# PLACEHOLDER (random packing of pellets, not from a source).
 RSS_PACKING_FRACTION = 0.55
 # Alloy 800H nominal wt%: [H] Table 2.51; density 8.03, [H] p.215.
 ROD_SLEEVE_COMPOSITION_WT = {
@@ -163,11 +167,15 @@ WATER_SWEEP_DENSITIES = (0.02, 0.05, 0.1, 0.2, 0.4, 0.7, 0.998)
 # Whether the shutdown cases count the reserve shutdown pellets as part
 # of the shutdown mechanism (design choice, see DECISIONS.md).
 SHUTDOWN_USES_RSS = False
-# PLACEHOLDER until accidents.py --water-sweep: full density.
-FLOOD_WATER_DENSITY = 0.998
+# Worst water density, rods in, cold: 0.4 g/cm3 from the r5 sweep
+# (homogenised scoping, then explicit at 0.2, 0.3 and 0.4; README
+# shutdown log). Was a 0.998 PLACEHOLDER; every reported flooded run
+# set 0.4 on the command line.
+FLOOD_WATER_DENSITY = 0.4
 # Highest-worth rod pair: the central column, (ring, position) as in
-# core.column_sites. From accidents.py --stuck-rod-scan (homogenised,
-# r3 layout): centre out k = 1.107 against 0.951-0.957 for ring sites.
+# core.column_sites. From accidents.py --stuck-rod-scan (homogenised):
+# r3 centre out k = 1.107 against 0.951-0.957 for ring sites; r5 centre
+# 0.919 against 0.770-0.775 (README shutdown log).
 STUCK_ROD_SITE = (0, 0)
 
 # --- Core Monte Carlo settings ---------------------------------------
@@ -197,6 +205,9 @@ def helium_density(pressure_pa=HELIUM_PRESSURE_PA, temperature_k=900.0):
 # --- Unit cell model --------------------------------------------------
 UNIT_CELL_HEIGHT = 2.0  # axial height, reflective top and bottom
 PACKING_SEED = 1  # fixed seed so the particle packing is reproducible
+# Monte Carlo random number seed, set explicitly. 1 is OpenMC's default,
+# which every earlier run used (seed column of results/run_checks.csv).
+RANDOM_SEED = 1
 # Axial spacing of packed slices relative to UNIT_CELL_HEIGHT. 1 for
 # every model except the thermal expansion runs in feedback.py.
 AXIAL_SLICE_STRETCH = 1.0
@@ -211,7 +222,8 @@ FEEDBACK_TEMPERATURES = (293.6, 600.0, 900.0, 1200.0, 1500.0)
 # the (negative) expansion feedback: conservative for S7.
 GRAPHITE_CTE = 3.75e-6  # 1/K
 # Temperature at which params.py dimensions and densities apply
-# (as-built, room temperature). Assumption.
+# (as-built, room temperature). PLACEHOLDER: an assumption that the
+# block dimensions in [S2] are cold dimensions, not checked in the source.
 AS_BUILT_TEMPERATURE = 293.6
 # Second packing seed, to measure the effect of the particle arrangement
 # (D005).
@@ -274,14 +286,15 @@ RING_POWER = (1.1027, 0.9487)
 RING_POWER_EOL = (1.1328, 0.9336)
 AXIAL_PEAKING_EOL = 1.22
 # Full-power operation before shutdown, years: used only by the
-# Way-Wigner sensitivity case. PLACEHOLDER until the depletion study
-# sets the refuelling interval.
+# Way-Wigner sensitivity case. D016 sets a 300 full-power-day cycle
+# (0.82 years); 3 years is kept because longer operation gives more
+# decay heat, so it is conservative for the sensitivity.
 OPERATING_TIME_YEARS = 3.0
 # Decay heat: ANS-5.1/N18.6 (1971/73) reference curve for long
 # operation, tabulated in [G] Appendix 2 (time after shutdown in s,
 # P/P0), interpolated log-log. Long operation bounds any finite
 # operating time. Times DECAY_HEAT_MARGIN for the "+10%" mid-range
-# error that [G] p.3 quotes (D013).
+# error that [G] p.3 quotes (D011).
 ANS_DECAY_TABLE = (
     (1e0, 0.0625), (2e0, 0.059), (4e0, 0.0552), (6e0, 0.0533),
     (8e0, 0.0512), (1e1, 0.05), (2e1, 0.045), (4e1, 0.0396),
@@ -332,6 +345,12 @@ BURNT_STEP = None
 # within days of shutdown, so leaving it out is conservative. Sm-149
 # only grows after shutdown, so keeping the operating value is too.
 BURNT_XENON = True
+# With BURNT_XENON False (a shutdown long enough for xenon to decay),
+# also decay Np-239 (half-life 2.36 d) fully into Pu-239, which adds
+# reactivity after shutdown; leaving it as Np-239 was non-conservative
+# (found by the independent review, 6 Dec). Pm-149 to Sm-149 is left
+# undone, which is conservative.
+BURNT_NP239_DECAY = True
 # Monte Carlo settings per depletion transport solve (block model).
 DEPLETION_PARTICLES = 5000
 DEPLETION_BATCHES = 70

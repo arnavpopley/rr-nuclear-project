@@ -223,6 +223,7 @@ def make_settings(extent, half_height):
     settings.batches = p.BATCHES
     settings.inactive = p.INACTIVE_BATCHES
     settings.temperature = {"method": "interpolation"}
+    settings.seed = p.RANDOM_SEED
     settings.source = openmc.IndependentSource(
         space=openmc.stats.Box((-extent, -extent, -half_height),
                                (extent, extent, half_height)),

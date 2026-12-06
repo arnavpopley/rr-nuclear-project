@@ -70,6 +70,11 @@ assumption here with the date and the reason.
 | 2026-12-04 | Control rods | HTTR rod: B4C/C annulus 7.5/10.5 cm, 30 wt% natural boron at 1.9 g/cm3, Alloy 800H sleeves, two per control column; full active height when in | [H] pp.73-75, Table 3.7, Table 2.51 | Reference rod; absorber length is our design choice |
 | 2026-12-04 | Control rod axial extent | Absorber over the full active height only; top and bottom reflectors have no rod holes | Simplification | Ignores rod tips and the rod-out position above the core |
 | 2026-12-04 | Flooding water | Fills every gas space; graphite pores stay dry | D008 | Simplification: pore water would add moderation, listed as an open risk |
+| 2026-12-06 | Decay heat source term | ANS-1973 U-235 fission-product curve x 1.10 | [G]; actinide (U-239, Np-239) decay heat and plutonium fissions not included | Simplification; may run cold, part of the 10% margin. Found by the independent review |
+| 2026-12-06 | Cavity cooling and vessel | Fixed 30 C sink, no failure case; vessel peak not checked against a steel limit | Not studied | Simplification |
+| 2026-12-06 | Fitted property and decay constants in `decay_heat.py` | Graphite conductivity and specific heat fits, ANS and Way-Wigner constants, MHTGR check geometry | Sourced in the docstrings, but held in the script, not in `params.py` | Deviation from the repo rule, logged rather than moved |
+| 2026-12-06 | Burnt fuel in the core | Every kernel carries the core-average composition; core isothermal at 900 K; rods out for k over life | No spatial burn-up or thermal feedback | Simplification; lifetime error not quantified |
+| 2026-12-06 | Graphite scattering data | Ideal-crystal `c_Graphite` for 1.85 g/cm3 graphite; no pore water when flooded | ENDF/B-VIII.0 offers porous-graphite data that were not tested | Simplification; effect not measured |
 
 ## Results log
 
@@ -214,6 +219,23 @@ Table: `results/feedback_coefficients.csv`; figure:
   the graphite term.
 - The total is the sum of two separately measured effects; it is not a
   run of both heated together.
+- Thermal expansion on its own is small and mostly not resolved.
+  Expanded minus unexpanded graphite at the same temperature: -156 +/-
+  94 pcm at 600 K, -58 +/- 97 at 900 K, -154 +/- 99 at 1200 K, -302 +/-
+  101 at 1500 K (only the last reaches 3 sigma). Expansion is negative
+  and worth about -0.25 pcm/K on average from 293.6 to 1500 K; the
+  interval coefficients are not sharp enough to give it per interval
+  (in 600-900 K the expanded series even reads less negative, -4.30
+  against -4.62, inside the noise). Found by the independent review;
+  the earlier text implied expansion was quantified per interval.
+- "Fuel" in this table heats the whole fuel compact: kernel, buffer,
+  PyC and compact matrix graphite (`unit_cell.make_materials`). It is
+  kernel Doppler plus a small moderator effect from the matrix, not
+  Doppler alone.
+- All coefficients are for the dry core, rods out, at the fuel state
+  named. Coefficients for a flooded or rods-in core are not measured;
+  the hot flooded and hot stuck-rod cases (shutdown log) test whether
+  cold bounds those cases.
 - Two fuel points (1200 K, 1500 K) flagged on the entropy level test
   (z 3.46 and 4.04; k by generation z 0.40 and 0.32). The 25-batch
   window means are flat to +/- 0.006 from batch 26 on, and the flag
@@ -234,8 +256,8 @@ BURNT_STEP=24`, then `--series graphite --temperatures 293.6`, then
 | 900-1200 K | -2.45 +/- 0.33 | -2.76 +/- 0.33 | **-5.21 +/- 0.47** | -8.38 +/- 0.47 |
 | 1200-1500 K | -3.15 +/- 0.33 | -5.16 +/- 0.32 | **-8.31 +/- 0.46** | -7.77 +/- 0.47 |
 
-- Negative throughout at end of life too, every interval resolved at
-  over 10 sigma. The total weakens by about 3 pcm/K below 1200 K, almost
+- Negative throughout at end of life too; every total resolved at over
+  10 sigma, every single-effect interval at over 5 sigma. The total weakens by about 3 pcm/K below 1200 K, almost
   all from the graphite: burnt fuel has plutonium, whose 0.3 eV
   resonance gains as the spectrum warms. That is an explanation, not
   tested here.
@@ -288,8 +310,8 @@ the ratio estimate carries the block's 0.0015-0.002 sigma.)
   the depleted compositions works.
 - The core runs out of reactivity at **335 full-power days, 100
   MWd/kg** (about 10.5% FIMA, taking 948 MWd/kgU per 100% FIMA). The
-  highest core k run so far is at 200 days (step 20), 1.09101; steps
-  18 and 21 are queued to bracket the peak.
+  highest core k is at 200 days (step 20), 1.09101; steps 18 (1.08783)
+  and 21 (1.07901) bracket it. This is hot, equilibrium-xenon k.
 - The 3-sigma range of 333-337 d is statistical only. Larger, not
   quantified: every kernel carries the core-average composition (the
   inner ring really burns about 10% faster than average, the outer ring
@@ -333,8 +355,7 @@ depletion of the redesign was stopped (see lessons log).
   value.
 - The flagged run check is the same entropy flag as the rods-out hot
   run (same model and seed), inspected and kept there.
-- Fresh fuel only. Burnout of the poison will change the shape; the
-  burnt-fuel power run is planned.
+- The end-of-life shape is in the second row of the table.
 - Table: `results/power_columns_fresh_r5.csv` (column and block
   powers), `results/power_axial_fresh_r5.csv`; figure
   `figures/power_fresh_r5.png`.
@@ -379,5 +400,6 @@ depletion of the redesign was stopped (see lessons log).
 | 2026-12-06 | An OpenMC depletion restart writes a new results file whose slots before the restart point are empty (time and k zero), not a copy of the history. Reading only that file would have put the extension's early steps at day 0 | Checked the first restart output by hand before any summary ran. `depletion.load` now joins the main file and the extension; `results_file(poison, step)` picks the file that holds a step |
 | 2026-12-06 | The end-of-life feedback summary paired the fuel and graphite intervals by position, so with one graphite point missing every total was matched to the wrong interval (for example fuel 293.6-600 K with graphite 600-900 K) | Reading the printed intervals against each other. Totals are now matched by temperature, and a missing interval stops the summary with a message; the BOL table reproduces unchanged |
 | 2026-12-06 | Flooded runs at different water densities shared one run folder, because the density is a results column, not part of the case name. Six statepoints were overwritten; the k values were already in `results/accidents.csv` | Noticed when inspecting a flagged run. Water cases now carry the density in the folder name |
+| 2026-12-06 | Homogenised compacts read high, not low, when flooded: at 0.4 g/cm3 homogenised 0.96562 against explicit 0.96259. The 3,000-4,400 pcm underestimate holds only for the dry core, so the homogenised water sweep that picked the worst density was a scoping guide, not a bound | Independent review. Explicit BOL runs at 0.2 and 0.3 g/cm3 added |
 | 2026-12-06 | I told Arnav the worst burnt-fuel flood density had moved below 0.2 g/cm3 before the lower densities had run; they then showed it between 0.2 and 0.4 | The runs themselves. Claims about a result now wait for the result |
 

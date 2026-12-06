@@ -353,11 +353,18 @@ def apply_burnt(model, step, poison, xenon=True):
             continue
         for nuclide in list(mat.nuclides):
             mat.remove_nuclide(nuclide.name)
+        shutdown = not xenon
+        amounts = {}
         for nuclide in source.nuclides:
-            if nuclide.name == "Xe135" and not xenon:
+            if nuclide.name == "Xe135" and shutdown:
                 continue
-            mat.add_nuclide(nuclide.name, nuclide.percent,
-                            nuclide.percent_type)
+            name = nuclide.name
+            if name == "Np239" and shutdown and p.BURNT_NP239_DECAY:
+                name = "Pu239"
+            amounts[name] = amounts.get(name, 0.0) + nuclide.percent
+            kind = nuclide.percent_type
+        for name, amount in amounts.items():
+            mat.add_nuclide(name, amount, kind)
         mat.set_density("sum")
         replaced.add(mat.name)
     missing = set(burnt) - replaced

@@ -39,9 +39,16 @@ import params as p
 RESULTS = Path("results/feedback.csv")
 
 
+# Suffix for check runs with other params overrides (for example more
+# inactive batches), set by main() so they never mix with the series.
+VARIANT = ""
+
+
 def suffix():
-    """Return "" for fresh fuel, or "_step<N>" with burnt fuel."""
-    return "" if p.BURNT_STEP is None else f"_step{p.BURNT_STEP}"
+    """Return "" for fresh fuel, or "_step<N>" with burnt fuel, plus the
+    check-run variant if any."""
+    step = "" if p.BURNT_STEP is None else f"_step{p.BURNT_STEP}"
+    return step + VARIANT
 
 
 def results_path():
@@ -319,7 +326,11 @@ def main():
                         default=None,
                         help="run only these points of each series")
     args = parser.parse_args()
+    global VARIANT
     core.apply_overrides(args.set)
+    other = [x for x in args.set if not x.startswith("BURNT_STEP=")]
+    VARIANT = ("_" + "".join(ch if ch.isalnum() else "_"
+                             for ch in "_".join(other))) if other else ""
     if args.summary:
         summarise()
         return

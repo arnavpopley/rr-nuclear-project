@@ -71,6 +71,12 @@ def make_cases():
                                   **shut, **cold),
         "helium removed": core.CoreState(coolant="void", **shut, **cold),
         "stuck rod": core.CoreState(withdrawn=(stuck,), **shut, **cold),
+        # Hot versions, to test that cold bounds the flooded and
+        # stuck-rod cases (independent review, 6 Dec).
+        "flooded hot": core.CoreState(coolant="water",
+                                      water_density=p.FLOOD_WATER_DENSITY,
+                                      **shut, **hot),
+        "stuck rod hot": core.CoreState(withdrawn=(stuck,), **shut, **hot),
     }
 
 
@@ -162,11 +168,20 @@ def stuck_rod_scan(homogenised, tag=""):
 
 
 def latest(rows, case, mode):
-    """Return the last row for a case and model, or None."""
+    """Return the row to report for a case and model, or None.
+
+    The last run of the case, except for flooded cases, which are run
+    at several water densities: there the highest k (the worst density
+    sampled) is reported.
+    """
     found = [r for r in rows if r["case"] == case
              and r["compact_model"] == mode
              and r["model_revision"] == p.MODEL_REVISION]
-    return found[-1] if found else None
+    if not found:
+        return None
+    if case.startswith("flooded"):
+        return max(found, key=lambda r: float(r["k_eff"]))
+    return found[-1]
 
 
 def reference_row(mode):

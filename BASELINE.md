@@ -21,7 +21,7 @@ r5), explicit TRISO.
 | Active height | 3.97 m | Placeholder |
 | Fuel region diameter | 1.65 m (equivalent) | Placeholder |
 | Control columns | 19 (1 central, 18 in the first reflector ring), HTTR rod pairs and reserve shutdown channels | Set by the stuck-rod case (D009) |
-| Burnable poison | B4C particle compacts in the 6 corner holes of every fuel block, 2% particle packing | Working value; burn-up study sets it (D012) |
+| Burnable poison | B4C particle compacts in the 6 corner holes of every fuel block, 2% particle packing | Kept after the burn-up study (D015) |
 | Reflector | Graphite, 0.88 m at the side, 0.79 m top and bottom | Placeholder |
 | Power density | 6.24 W/cm3 | Follows from the above |
 | Mean power per fuel block | 556 kW | Follows from the above |
@@ -63,8 +63,8 @@ core barrel, or shielding in them yet.
 
 - Temperature coefficient, rods out: fuel -2.9 to -4.3 pcm/K, graphite
   including thermal expansion -4.0 to -4.8 pcm/K, total -7.8 to -8.6
-  pcm/K from 293.6 to 1500 K. Negative throughout. Beginning of life
-  only.
+  pcm/K from 293.6 to 1500 K. Negative throughout. Fresh fuel; end of
+  life below.
 
 The fuel comparison below was run with the v0.1 densities. The
 differences between fuels still hold; the absolute values are about
@@ -119,8 +119,9 @@ Statistical uncertainty is about 0.001 on each value.
   Uses placeholder helium temperatures (Nathan).
 
 - Through life (full core, burnt fuel): k starts at 1.065, dips to
-  1.031 at 10 days as xenon builds, rises to 1.091 at 200 days as the
-  burnable poison burns out, and reaches 1 at **335 full-power days
+  1.031 at 10 days, rises to 1.091 at 200 days, and falls after that
+  (measured; the likely causes are xenon and samarium build-up, then
+  burnable poison burnout, not separated by a run), and reaches 1 at **335 full-power days
   (100 GWd/tU)**.
 - **Refuelling: whole core every 300 full-power days** (90 GWd/tU),
   keeping about 10% in hand. 73 core loads per unit over 60 years,
