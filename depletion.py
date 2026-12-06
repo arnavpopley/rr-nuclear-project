@@ -87,6 +87,16 @@ def run_dir(poison):
     return RUN_ROOT / f"depletion_{tag}_{p.MODEL_REVISION}{VARIANT}"
 
 
+def bol(poison=False, homogenised=False):
+    """Run the fresh depletion block once; return (k, sigma)."""
+    model = build_block_model(poison, homogenised)
+    folder = run_dir(poison) / "bol"
+    os.makedirs(folder, exist_ok=True)
+    statepoint = model.run(cwd=folder, output=False)
+    with openmc.StatePoint(statepoint) as sp:
+        return sp.keff.nominal_value, sp.keff.std_dev
+
+
 def run(poison=False, scope=False, homogenised=False):
     """Run the depletion (or one scoping step) and return elapsed s."""
     model = build_block_model(poison, homogenised)
@@ -286,6 +296,8 @@ def main():
     parser.add_argument("--summary", action="store_true")
     parser.add_argument("--core-series", action="store_true")
     parser.add_argument("--steps", nargs="*", type=int, default=None)
+    parser.add_argument("--bol", action="store_true",
+                        help="one transport run of the fresh block")
     parser.add_argument("--homogenised", action="store_true",
                         help="homogenised fuel, for poison scoping")
     parser.add_argument("--set", nargs="*", default=[],
@@ -301,6 +313,9 @@ def main():
         summarise()
     elif args.core_series:
         core_series(args.poison, args.steps)
+    elif args.bol:
+        k, s = bol(args.poison, args.homogenised)
+        print(f"Fresh block{VARIANT}: k_inf = {k:.5f} +/- {s:.5f}")
     else:
         elapsed = run(args.poison, args.scope, args.homogenised)
         print(f"Elapsed {elapsed / 60:.1f} min")
