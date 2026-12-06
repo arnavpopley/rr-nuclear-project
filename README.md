@@ -5,33 +5,95 @@ Competition: a 20 MWe prismatic HTGR for a data centre (Option 1).
 
 ## Key results at a glance
 
-Design r5, as of `BASELINE.md` v1.1 (6 Dec 2026). `BASELINE.md` is the
-maintained copy of these numbers; this table says where each one is
-written and backed.
+One page for the team: the current design (r5) and every number to work
+from, as of 6 Dec 2026. The numbers are the same as in
+[BASELINE.md](BASELINE.md) v1.1, which adds the change history and the
+caveats in full.
 
-| Question | Answer | Where it is written |
+How firm a number is: **Firm** = counted, or taken from the benchmark
+documents and checked by tests. **Working** = right for the model, and
+scales with the 50 MWt assumption. **Placeholder** = assumed until an
+input or a study replaces it.
+
+### Design
+
+| Item | Value | How firm | Where it is written |
+|---|---|---|---|
+| Output | 20 MWe; 50 MWt on an assumed 40% cycle efficiency | Working, Nathan to confirm | [DECISIONS.md](DECISIONS.md) D007 |
+| Fuel | UCO TRISO, 425 um kernel, 19.75 wt% U-235 (HALEU), 8% packing in the compact | Enrichment and packing are set by the flooding case; the kernel is a working case, Helena to confirm | D002, D012, D013 |
+| Fuel block | MHTGR-350 standard block: 36 cm across flats, 79.3 cm tall, 210 fuel holes, 108 coolant holes, H-451 graphite | Firm | D001; [REFERENCES.md](REFERENCES.md) |
+| Core | 18 fuel columns x 5 blocks = 90 fuel blocks; active height 3.97 m; fuel region 1.65 m across | Working design, not optimised | D006 |
+| Control | 19 control columns (1 central, 18 around the fuel), each with a rod pair and a reserve shutdown channel | Set by the stuck-rod case | D009 |
+| Burnable poison | B4C particles in the 6 corner holes of every fuel block, 2% packing | Kept after the burn-up study | D010, D015 |
+| Reflector | Graphite, 0.88 m at the side, 0.79 m top and bottom | Placeholder | `params.py` |
+| Helium | 7 MPa; 900 K everywhere in the neutronics | Placeholder, Nathan to confirm | `params.py` |
+
+### Life and refuelling
+
+| Item | Value | How firm | Where it is written |
+|---|---|---|---|
+| **Core life** | **335 full-power days** (100 GWd/tU): where the core can no longer stay critical | Working | [Depletion log](#depletion-results-log-depletionpy); `results/depletion_core_with_poison_r5.csv` |
+| **Refuelling interval** | **Whole core every 300 full-power days** (90 GWd/tU average at discharge) | Working; shortens if Helena's burn-up limit is below 90 | D016 |
+| Continuous operation | One core must stop to refuel, so 100% availability needs two units refuelled at different times | Team decision pending: 2 x 20 MWe, or 2 x 10 MWe plus storage | D016; [REQUIREMENTS.md](REQUIREMENTS.md) C4 |
+| Fuel over 60 years | 73 core loads, about 12 t of uranium, for the plant in total | Working | D016 and its final audit amendment |
+| Burn-up rate | 109 GWd/tU for each year at full power; specific power 299 kW per kg of uranium | Working | `inventory.py` |
+| Burn-up of the hottest block | Up to about 120 GWd/tU at the reload | Upper estimate; burn-up is not tracked block by block | [BASELINE.md](BASELINE.md) |
+
+### Safety results
+
+| Item | Value | How firm | Where it is written |
+|---|---|---|---|
+| Excess reactivity, rods out, hot | k = 1.06394 +/- 0.00072 fresh (6,010 pcm); lowest 1.031 at 10 days; highest 1.091 at 200 days | Working | [Depletion log](#depletion-results-log-depletionpy) |
+| Total rod worth | 47,141 +/- 155 pcm hot, 38,548 +/- 138 pcm cold | Working | [Shutdown log](#shutdown-results-log-accidentspy) |
+| Shutdown margin, flooded | 3,379 +/- 75 pcm (worst arrangement and water density) | Working | [Shutdown log](#shutdown-results-log-accidentspy); `results/accidents.csv` |
+| Shutdown margin, one rod pair stuck | 4,303 +/- 77 pcm (worst point in life, 167 days) | Working | [Shutdown log](#shutdown-results-log-accidentspy) |
+| Shutdown margin, loss of coolant | 26,701 +/- 114 pcm | Working | [Shutdown log](#shutdown-results-log-accidentspy) |
+| Temperature coefficient | Negative throughout: -7.8 to -8.6 pcm/K fresh, -4.9 to -8.3 pcm/K at end of life | Working | [Feedback log](#feedback-results-log-feedbackpy); `results/feedback_coefficients.csv` |
+| **Maximum fuel temperature, accident** | **1,339 C** at 10.5 h in a depressurised loss of cooling, against a 1,600 C limit; the limit is reached at about 67 MWt | Working; helium temperatures are placeholders | [Decay heat log](#decay-heat-results-log-decay_heatpy-no-openmc); `results/decay_heat_summary.csv` |
+| Maximum fuel temperature, normal operation | Not calculated yet (needs the helium temperatures). Placeholders: 900 C in the fuel zone at the hottest plane as the start of the accident case; 900 K everywhere in the neutronics | Placeholder | `params.py` (`INITIAL_FUEL_ZONE_C`, `FUEL_TEMPERATURE`); [Assumptions log](#assumptions-log) |
+
+All shutdown margins are with every rod in, cold, no xenon; the pass
+mark is k below 1 and the target is 1,000 pcm.
+
+### Numbers for the team
+
+| Item | Value | How firm |
 |---|---|---|
-| Thermal power | 50 MWt for 20 MWe, on an assumed 40% efficiency | [BASELINE.md](BASELINE.md); [DECISIONS.md](DECISIONS.md) D007 |
-| Fuel | UCO TRISO, 19.75 wt% U-235, 8% packing in the compact. Enrichment and packing are set by the flooding case; the kernel is a working case | [BASELINE.md](BASELINE.md); D002, D012, D013 |
-| Core | 18 fuel columns x 5 blocks, 19 control columns, burnable poison in every fuel block | [BASELINE.md](BASELINE.md); D006, D009, D015 |
-| **Core life** | **335 full-power days** (100 GWd/tU): where the core can no longer stay critical | [Depletion log](#depletion-results-log-depletionpy); `results/depletion_core_with_poison_r5.csv` |
-| **Refuelling interval** | **Whole core every 300 full-power days** (90 GWd/tU average at discharge) | D016; [BASELINE.md](BASELINE.md) |
-| Continuous operation | One core must stop to refuel, so 100% availability needs two units refuelled at different times | D016; [REQUIREMENTS.md](REQUIREMENTS.md) C4 |
-| Fuel over 60 years | 73 core loads, about 12 t of uranium, for the plant in total | D016 and its final audit amendment |
-| **Maximum fuel temperature, accident** | **1,339 C** at 10.5 h in a depressurised loss of cooling, against a 1,600 C limit | [Decay heat log](#decay-heat-results-log-decay_heatpy-no-openmc); `results/decay_heat_summary.csv` |
-| Maximum fuel temperature, normal operation | Not calculated yet (needs the helium temperatures). Placeholders: 900 C in the fuel zone at the hottest plane as the start of the accident case; 900 K everywhere in the neutronics | `params.py` (`INITIAL_FUEL_ZONE_C`, `FUEL_TEMPERATURE`); [Assumptions log](#assumptions-log) |
-| Power per TRISO particle | About 112 mW on average, 150 mW in the hottest block | [BASELINE.md](BASELINE.md); `inventory.py` |
-| Shutdown margin, flooded | 3,379 +/- 75 pcm (worst arrangement and water density) | [Shutdown log](#shutdown-results-log-accidentspy); `results/accidents.csv` |
-| Shutdown margin, one rod pair stuck | 4,303 +/- 77 pcm (worst point in life, 167 days) | [Shutdown log](#shutdown-results-log-accidentspy) |
-| Shutdown margin, loss of coolant | 26,701 +/- 114 pcm | [Shutdown log](#shutdown-results-log-accidentspy) |
-| Temperature coefficient | Negative throughout: -7.8 to -8.6 pcm/K fresh, -4.9 to -8.3 pcm/K at end of life | [Feedback log](#feedback-results-log-feedbackpy); `results/feedback_coefficients.csv` |
-| Power shape | Axial peak 1.22; hottest block 1.34 times the mean (1.38 at end of life) | [Power log](#power-distribution-results-log-powerpy) |
+| Coolant flow area | 209.6 cm2 per block, 0.377 m2 for the core | Firm |
+| Coolant channels | 108 per column (102 at 15.9 mm, 6 at 12.7 mm), 1,944 in total | Firm |
+| Power density | 6.24 W/cm3 | Working |
+| Power per fuel block | 556 kW on average; about 750 kW in the hottest block (765 kW at end of life) | Working |
+| Power shape | Axial peak 1.22 at the mid-plane; inner ring of fuel columns 1.10 times the mean, outer ring 0.95; hottest block 1.34 (1.38 at end of life) | Working; for rods fully out |
+| Power per TRISO particle | About 112 mW on average, 150 mW in the hottest block | Working |
+| Uranium | 1.86 kg per block, 167 kg in the core, of which 33 kg is U-235 | Firm; assumes fuel over the full block height |
+| TRISO particles | About 5.0 million per block | Firm |
+| Core envelope | 3.40 m diameter, 5.55 m tall: graphite only, no vessel, barrel or shielding | Placeholder |
+| Core mass | About 85 t (82 t graphite, 2.9 t fuel compacts): graphite and fuel only | Placeholder |
+| One fuel block | About 127 kg | Firm |
+
+### Still needed from the team
+
+| From | What | Why it matters |
+|---|---|---|
+| Nathan | Cycle efficiency; helium inlet and outlet temperatures; helium pressure | Efficiency sets the thermal power, so every Working number scales with it; the temperatures set the fuel temperature in normal operation |
+| Helena | Kernel choice; qualified limits on burn-up, particle power and fuel temperature; whether compacts at 8% packing have been made; HALEU supply for 2040 | A burn-up limit below 90 GWd/tU shortens the refuelling interval; the other limits confirm the fuel can take this core |
+| Alan | Whether 3.40 m plus vessel and shielding fits road and rail limits; the thermal storage choice | A tighter limit means a smaller core diameter; storage decides whether smaller units are possible |
+| Aarna | Any limit on the number of units or the footprint | Two units are needed for 100% availability |
+| Whole team | 2 x 20 MWe, or 2 x 10 MWe plus storage | Sets the unit size and count; the core here is the 50 MWt (20 MWe) unit |
+
+### Not done yet
+
+- Fuel temperature in normal operation.
+- Load step (10%) and ramp (2% per minute): needs a kinetics model.
+- Control rod position at power, which raises the axial power peak.
+- A run of the model against a measured core, such as the HTTR.
+- Vessel, core barrel and shielding (envelope, mass and neutronics).
 
 ## Where everything is
 
 | File or folder | What it holds | Go here for |
 |---|---|---|
-| [BASELINE.md](BASELINE.md) | The current design and every number the team can use, with how firm each one is | A number to use in someone else's work |
+| [BASELINE.md](BASELINE.md) | The same team numbers as the key results above, with the change history, the caveats in full and a note for each teammate | What changed between versions, and why |
 | [REQUIREMENTS.md](REQUIREMENTS.md) | Every requirement from the brief, its status (met, in progress, not done) and the evidence | Whether a requirement is met, and by what |
 | [DECISIONS.md](DECISIONS.md) | Each design decision (D001 to D016, then amendments): options, evidence, reason, likely question | Why the design is the way it is |
 | This README | The logs: [computational record](#computational-record), [assumptions](#assumptions-log), results ([core](#core-and-safety-results-log), [shutdown](#shutdown-results-log-accidentspy), [feedback](#feedback-results-log-feedbackpy), [burn-up](#depletion-results-log-depletionpy), [power](#power-distribution-results-log-powerpy), [decay heat](#decay-heat-results-log-decay_heatpy-no-openmc)) and [lessons](#lessons-log) | What was run, with the exact command; what was assumed; what went wrong and how it was caught |
