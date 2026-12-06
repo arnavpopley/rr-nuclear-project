@@ -535,7 +535,8 @@ Entry format:
   single core that must stop to refuel cannot give 100%.
 - **Effect:** `BASELINE.md` v0.7 gives the interval. Over 60 years at
   full power, that is 73 core loads per unit (167 kg U each, about
-  12 t U per unit), which Nathan needs for waste. Two units double the
+  12 t U per unit; amended in the final audit section: the total is
+  per plant), which Nathan needs for waste. Two units double the
   core count for Alan (transport) and Aarna (siting). Whether each unit
   is 20 MWe (full redundancy) or 10 MWe (each smaller, with storage to
   cover) is a team decision; the core design here is for 50 MWt.
@@ -559,9 +560,69 @@ Entry format:
   are not included (they use up part of the 10% margin); the cavity
   cooling system is a fixed 30 C sink with no failure case; the
   initial fuel temperature (900 C) does not match the 900 K neutronics
-  state. The vessel peak (383 C) has not been checked against a vessel
+  state. The vessel peak (383 C; 373 C in the corrected model) has
+  not been checked against a vessel
   steel limit from a source. Logged in the README assumptions log.
 - **D008:** cold was taken as the bounding shutdown state using the
   dry, rods-out temperature coefficient. The hot flooded and hot
   stuck-rod cases are now run to test it (README shutdown log).
+
+## Final audit amendments, 6 Dec 2026
+
+A full read of the code, the model and every logged result, after the
+independent review. Each item names the decision it amends. No design
+value changes; three reported numbers do (`BASELINE.md` v1.0).
+
+- **D011 (decay heat model): two errors corrected, peak 1,339 C.**
+  (1) The radiation gaps were looked up by zone position. When the fuel
+  zone was split into two rings, each gap moved one zone inwards: a gap
+  appeared between the replaceable and permanent reflector, and the
+  downcomer gap between barrel and vessel was treated as contact. (2)
+  The first ring outside the fuel was solid graphite in the model; since
+  D009 it is 18 control columns with 32% of their area in holes. With
+  both corrected the reference case peaks at 1,339 C at 10.5 h (was
+  1,279 C at 8.1 h): the gap error alone was worth -20 C, the holes
+  +80 C. It still passes the 1,600 C limit, by 261 C. The limit is
+  reached at 66.9 MWt (was 74.6). The tightest sensitivity, axial
+  peaking 1.6, now reaches 1,579 C, so the decision's "passes with
+  margin" holds for one adverse input at a time, not for two together.
+  The power shape used is for rods fully out; the operating rod
+  position, which raises the axial peak, is the main open item for S8.
+  The earlier results in this entry (1,313 C, 1,279 C, 1,285 C) are
+  superseded.
+- **D008 (shutdown cases): the flooding case now bounds where the
+  water sits.** D008 put water in every gas space at one density.
+  Water in the fuel blocks only, with dry control columns, is about
+  500 pcm more reactive (README shutdown log): worst margin 3,379 +/-
+  75 pcm at 0.4 g/cm3, against 3,887 +/- 78 for even flooding. Water in
+  the control columns only is close to the dry core. S3 is judged on
+  the fuel-only arrangement from now on. It passes and meets the 1,000
+  pcm target. A part-height flood is not modelled.
+- **D013 (packing 0.08):** unchanged. The margin that packing 0.08
+  buys is 3,379 pcm on the bounding arrangement, not 3,887.
+- **D016 (refuelling and two units): fuel totals are per plant.** "73
+  core loads per unit (about 12 t U per unit)" holds only for one unit
+  carrying the whole load. The total follows from the energy delivered
+  (50 MWt for 60 years at 90 MWd/kg discharge): 73 loads, about 12 t of
+  uranium, for the plant, however many units share it. Two units take
+  about 36 loads each, and each core then stays in for about twice as
+  long in calendar time. Two units double the number of cores on site
+  and in transport at any one time, not the fuel used.
+- **D005 (repeated particle slice):** the sensitivity it said was
+  still to run has been run: a second packing seed changes the core k
+  by -9 +/- 90 pcm (README feedback log). Confidence: high.
+- **D014 and S2 (burn-up):** the burn-up run normalises power with
+  OpenMC's fission Q-values, 194 to 195 MeV per fission (worked out from
+  the results). Energy from neutron capture is not credited, so the
+  model burns about 3% more fuel per MWd than a 200 MeV accounting and
+  the 335-day lifetime is slightly pessimistic. Logged as an
+  assumption; no rerun.
+- **Checked and found correct in the audit:** uranium mass in the
+  burn-up model (46.82 g in the slice against 46.83 by hand), specific
+  power 299.2 W/gU, burn-up to days conversion, the restart join of the
+  extended run, the burnt-composition swap into the core (atom
+  densities, xenon removal, Np-239 to Pu-239), every inventory number
+  in `BASELINE.md` by independent hand formulas, rod worths from the
+  logged k values, and all 30 explicit r5 rows of
+  `results/accidents.csv` against the README tables.
 

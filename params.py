@@ -170,7 +170,9 @@ SHUTDOWN_USES_RSS = False
 # Worst water density, rods in, cold: 0.4 g/cm3 from the r5 sweep
 # (homogenised scoping, then explicit at 0.2, 0.3 and 0.4; README
 # shutdown log). Was a 0.998 PLACEHOLDER; every reported flooded run
-# set 0.4 on the command line.
+# set 0.4 on the command line. 0.4 is also the worst density with
+# water in the fuel blocks only (explicit sweep 0.2 to 0.998), the
+# arrangement S3 is judged on.
 FLOOD_WATER_DENSITY = 0.4
 # Highest-worth rod pair: the central column, (ring, position) as in
 # core.column_sites. From accidents.py --stuck-rod-scan (homogenised):

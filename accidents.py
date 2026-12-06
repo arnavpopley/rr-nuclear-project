@@ -19,6 +19,9 @@ Cases:
     stuck rod           rods in, cold, the rod pair at STUCK_ROD_SITE
                         (the highest-worth pair, from --stuck-rod-scan)
                         left fully withdrawn
+    flooded fuel only   as flooded, with the control columns left in
+                        helium (the worst arrangement found)
+    flooded control only  water in the control columns only
 
 Pass: k + 3 sigma < 1. Design target: margin of at least
 SHUTDOWN_MARGIN_TARGET_PCM, the HTTR stuck-rod criterion (D008).
@@ -77,6 +80,15 @@ def make_cases():
                                       water_density=p.FLOOD_WATER_DENSITY,
                                       **shut, **hot),
         "stuck rod hot": core.CoreState(withdrawn=(stuck,), **shut, **hot),
+        # Uneven flooding: water in the fuel blocks only, or in the
+        # control columns only, to test whether the even flooding of
+        # the "flooded" case is the worst arrangement.
+        "flooded fuel only": core.CoreState(
+            coolant="water", water_density=p.FLOOD_WATER_DENSITY,
+            control_coolant="helium", **shut, **cold),
+        "flooded control only": core.CoreState(
+            coolant="helium", water_density=p.FLOOD_WATER_DENSITY,
+            control_coolant="water", **shut, **cold),
     }
 
 
@@ -86,7 +98,8 @@ def run_case(name, state, homogenised, tag=""):
     model = core.build_model(homogenised=homogenised, state=state)
     slug = "".join(ch if ch.isalnum() or ch in "-_" else "_"
                    for ch in (name + tag).replace(".", "p"))
-    if state.coolant == "water" and "sweep" not in name:
+    wet = "water" in (state.coolant, state.control_coolant)
+    if wet and "sweep" not in name:
         # The density is not in the case name (it has its own column),
         # so it goes in the folder name or runs at other densities
         # would overwrite this one's statepoint.
@@ -104,8 +117,7 @@ def run_case(name, state, homogenised, tag=""):
         "fuel_t": state.fuel_temperature,
         "graphite_t": state.graphite_temperature,
         "coolant": state.coolant,
-        "water_density": (state.water_density if state.coolant == "water"
-                          else ""),
+        "water_density": state.water_density if wet else "",
         "rods_in": state.rods_in,
         "withdrawn": ";".join(f"{r}-{k_}" for r, k_ in state.withdrawn),
         "k_eff": round(k, 5), "sigma": round(sigma, 5),

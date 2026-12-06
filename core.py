@@ -43,7 +43,9 @@ class CoreState:
     coolant is "helium", "water" or "void" and fills every gas space:
     coolant holes, compact gaps and empty control rod holes. withdrawn
     lists the column sites, as (ring, position), whose rods stay out
-    when rods_in is True.
+    when rods_in is True. control_coolant, if set, fills the gas spaces
+    of the control columns with something else than the fuel blocks
+    (uneven flooding sensitivity); empty means the same as coolant.
     """
 
     fuel_temperature: float = p.FUEL_TEMPERATURE
@@ -53,6 +55,7 @@ class CoreState:
     rods_in: bool = False
     withdrawn: tuple = ()
     rss_in: bool = False
+    control_coolant: str = ""
 
 
 def classify_column(ring, offset):
@@ -251,13 +254,24 @@ def build_model(kernel=None, enrichment=None,
     if fuel is not None:
         fuel.temperature = state.fuel_temperature
         mats["fuel"] = fuel
-    if state.coolant == "water":
-        mats["coolant"] = make_water(state.water_density,
-                                     state.graphite_temperature)
-    elif state.coolant == "void":
-        mats["coolant"] = None
-    elif state.coolant != "helium":
-        raise ValueError(f"Unknown coolant state: {state.coolant}")
+    helium = mats["coolant"]
+
+    def gas(kind):
+        if kind == "water":
+            return make_water(state.water_density,
+                              state.graphite_temperature)
+        if kind == "void":
+            return None
+        if kind == "helium":
+            return helium
+        raise ValueError(f"Unknown coolant state: {kind}")
+
+    mats["coolant"] = gas(state.coolant)
+    # Gas spaces of the control columns: the same fill unless the state
+    # asks for uneven flooding.
+    ctrl = mats
+    if state.control_coolant:
+        ctrl = dict(mats, coolant=gas(state.control_coolant))
     reflector = make_reflector_material(state.graphite_temperature)
     height = active_height()
     half_active = height / 2.0
@@ -265,7 +279,7 @@ def build_model(kernel=None, enrichment=None,
     columns = {
         "fuel": block.make_block_universe(mats, homogenised, height,
                                           poison),
-        "control": make_control_universe(mats, reflector),
+        "control": make_control_universe(ctrl, reflector),
         "reflector": openmc.Universe(cells=[openmc.Cell(fill=reflector)]),
     }
     overrides = {}
@@ -275,13 +289,13 @@ def build_model(kernel=None, enrichment=None,
         # smeared over the channel (scoping; see assumptions log).
         rss = make_absorber("RSS pellet bed", p.RSS_PACKING_FRACTION,
                             state.graphite_temperature)
-        columns["control"] = make_control_universe(mats, reflector,
+        columns["control"] = make_control_universe(ctrl, reflector,
                                                    rss=rss)
     if state.rods_in:
         absorber, sleeve = make_rod_materials(state.graphite_temperature)
-        rod = make_rod_universe(mats["coolant"], absorber, sleeve)
+        rod = make_rod_universe(ctrl["coolant"], absorber, sleeve)
         columns["control rods in"] = make_control_universe(
-            mats, reflector, rod, rss)
+            ctrl, reflector, rod, rss)
         for site in column_sites("control"):
             if site not in state.withdrawn:
                 overrides[site] = "control rods in"

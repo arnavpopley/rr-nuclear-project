@@ -41,12 +41,12 @@ Regenerate the table with `python compute_record.py` (writes
 | Study | Transport solves | Neutron histories | Hours |
 |---|---|---|---|
 | Fuel block burn-up (depletion) | 101 | 35 million | 16.9 |
-| Shutdown and flooding cases | 125 | 314 million | 8.1 |
+| Shutdown and flooding cases | 133 | 334 million | 8.5 |
 | Temperature coefficients | 25 | 66 million | 4.8 |
 | Burnt-fuel full core (k over life) | 13 | 32 million | 3.4 |
 | Core reference runs | 6 | 15 million | 0.6 |
 | Power distribution | 2 | 5 million | 0.4 |
-| **Total** | **272** | **468 million** | **34.3** |
+| **Total** | **280** | **488 million** | **34.7** |
 
 - A transport solve is one OpenMC eigenvalue calculation. Histories
   count every batch, inactive ones included.
@@ -113,6 +113,7 @@ assumption here with the date and the reason.
 | 2026-12-06 | Power shape for decay heat and block peaking | From runs with every rod fully out | The rod position that holds the operating excess (up to about 8,300 pcm hot) is not calculated | Simplification; rods part-way in raise the axial peak. Covered only by the axial peaking 1.6 sensitivity |
 | 2026-12-06 | Fuel compact height | Compacts fill each fuel hole over the full 79.3 cm block height | A real block closes its fuel holes with graphite plugs, so the fuel stack is shorter than the block; the stack height has not been taken from a source and is not modelled | Simplification: uranium per block (1.86 kg) is the model's; a real block at the same packing would hold somewhat less |
 | 2026-12-06 | Energy per fission in the burn-up run | OpenMC's fission Q-values: 194-195 MeV per fission (worked out from the results: heavy metal lost against burn-up) | `openmc.deplete` default normalisation; energy from neutron capture is not credited | Simplification, errs short: the model uses about 3% more fissions per MWd than a 200 MeV accounting, so the 335-day lifetime is slightly pessimistic |
+| 2026-12-06 | Flooding arrangement | S3 judged on water in the fuel blocks only, at the worst density (0.4 g/cm3); even flooding of every gas space and control-column-only flooding also run | Shutdown log, uneven flooding | Bound on how the water is spread at full core height; a part-height flood and pore water are not modelled |
 
 ## Results log
 
@@ -167,7 +168,7 @@ Homogenised rows are scoping only; every row is in `results/accidents.csv`.
 | 2026-12-05 | **r5** | Rods out cold | same | 1.13700 +/- 0.00079 | excess 12,050 +/- 61 | |
 | 2026-12-05 | **r5** | Rods in hot | same | 0.70856 +/- 0.00071 | 41,131 +/- 141 | **Pass** |
 | 2026-12-05 | **r5** | Rods in cold (nominal, S6) | same | 0.79052 +/- 0.00077 | 26,498 +/- 124 | **Pass** |
-| 2026-12-05 | **r5** | Flooded, water 0.4 g/cm3, rods in, cold (S3) | same | 0.96259 +/- 0.00072 | **3,887 +/- 78** | **Pass**, meets the 1,000 pcm target |
+| 2026-12-05 | **r5** | Flooded, water 0.4 g/cm3, rods in, cold (S3) | same | 0.96259 +/- 0.00072 | **3,887 +/- 78** | **Pass**, meets the 1,000 pcm target. Water in every gas space; the bounding arrangement (fuel blocks only) gives 3,379 +/- 75, see "Uneven flooding" below |
 | 2026-12-05 | **r5** | Helium removed, rods in, cold (S4) | same | 0.78926 +/- 0.00071 | **26,701 +/- 114** | **Pass** |
 | 2026-12-05 | **r5** | Centre rod pair stuck out, cold (S5) | same | 0.94353 +/- 0.00075 | **5,985 +/- 84** | **Pass**, meets the 1,000 pcm target |
 
@@ -285,6 +286,45 @@ FLOOD_WATER_DENSITY=0.4`):
   Every rerun passes the checks and agrees within 2 sigma, so the
   original values stand and the tables above are unchanged. The
   flooded rerun had Np-239 decay off to match its original.
+
+Uneven flooding (6 Dec, final audit). Every flooded run above puts
+water at one density in every gas space. Two other arrangements were
+run, fresh fuel, rods in, cold, explicit: water in the fuel blocks only
+(coolant holes and compact gaps; control columns in helium) and water
+in the control columns only (`python accidents.py --cases "flooded fuel
+only" --set FLOOD_WATER_DENSITY=x`, and `"flooded control only"`):
+
+| Water (g/cm3) | 0.2 | 0.3 | 0.4 | 0.5 | 0.7 | 0.998 |
+|---|---|---|---|---|---|---|
+| Fuel blocks only, k_eff | 0.94773 +/- 0.00076 | 0.96567 +/- 0.00072 | **0.96731 +/- 0.00070** | 0.95961 +/- 0.00073 | 0.93035 +/- 0.00078 | 0.87465 +/- 0.00072 |
+| Fuel blocks only, margin (pcm) | 5,516 +/- 85 | 3,555 +/- 78 | **3,379 +/- 75** | 4,209 +/- 79 | 7,487 +/- 90 | 14,332 +/- 94 |
+| Every gas space, margin (pcm) | 5,763 +/- 85 | 4,061 +/- 83 | 3,887 +/- 78 | | | |
+| Fuel only minus every space (pcm) | +248 +/- 120 | +506 +/- 114 | +507 +/- 108 | | | |
+
+- Water in the fuel blocks only is the more reactive arrangement: about
+  +500 pcm at 0.3 and 0.4 g/cm3 (4.5 and 4.7 sigma). **The worst
+  flooded margin is 3,379 +/- 75 pcm**, at 0.4 g/cm3, with 0.3 and 0.5
+  on either side of it (0.4 is 176 +/- 108 pcm above 0.3 and 830 +/-
+  109 above 0.5). It passes (k + 3 sigma = 0.96941) and meets the
+  1,000 pcm target (margin less 3 sigma: 3,154 pcm). With 0.1 g/cm3
+  steps and about 80 pcm per point, the true worst density could cost
+  another 200 pcm or so.
+- Water in the control columns only changes little: 0.79504 +/- 0.00072
+  at 0.4 g/cm3 (25,779 +/- 115 pcm; +719 +/- 168 pcm on the dry core)
+  and 0.78775 +/- 0.00068 at 0.998 (26,944 +/- 110; -445 +/- 165).
+- Measured: taking the water out of the control columns of a flooded
+  core adds reactivity. A likely reason, not tested: water round the
+  rods absorbs neutrons there, so a dry control column costs less.
+- A core with wet fuel blocks and dry control columns is hard to reach
+  in practice, because both open to the same plena; it is reported as
+  the bound on how the water is spread, not as a scenario. Water
+  filling only part of the core height was not run.
+- The 0.2 g/cm3 fuel-only run was flagged (entropy z 4.89; k by
+  generation z 0.18, estimators 0.97). It is not the limiting density,
+  so it was kept and not rerun.
+- Not rerun with burnt fuel: with water in every space the 200-day
+  margin is 11,140 +/- 85 pcm, so a shift of about 500 pcm does not
+  move the bounding point from fresh fuel.
 
 The r2 design fails by far more than any statistical or modelling
 uncertainty, so its flooded and helium-removed cases were scoped
@@ -519,5 +559,7 @@ depletion of the redesign was stopped (see lessons log).
 | 2026-12-06 | The stuck-rod case was run only at the step with the highest hot, rods-out excess (200 d), assuming that point is also the tightest for the stuck rod. A neighbouring step (167 d) gave a margin 489 +/- 115 pcm lower | Running the neighbouring steps the independent review asked for. The scan was extended to earlier steps; the worst case is now taken from a scan in the shutdown state itself, not from a proxy |
 | 2026-12-06 | Bug in the decay heat model, in every run since the fuel zone was split into two rings (commit 797920f): the radiation gaps were looked up by zone position, so the extra zone moved them inwards by one. A radiation gap sat between the replaceable and permanent reflector, which touch, and the barrel-to-vessel gap across the downcomer was treated as solid contact. Net effect on the peak: 20 C too hot | A line-by-line read of the model during the final audit; the energy balance and the analytic tests could not see it. Gaps are now keyed by zone name, and a test checks that the two gaps are the two physical gaps in both models |
 | 2026-12-06 | The decay heat model treated the first ring outside the fuel as solid graphite. Since D009 that ring is 18 control columns with three 12.3 cm holes each (32% of the area), like the central column, which did have its holes. Peak fuel temperature was 80 C too low (1,259 C against 1,339 C) | The same audit. The ring is now its own zone, with the hole fraction taken from `core.column_sites`, so it follows any change of control layout; a test compares it with the central column. Lesson: when a design change (D009) moves holes into a region, every model that has that region must be revisited, not only the neutronics |
+| 2026-12-06 | Every flooded case put water in every gas space at once, and the density sweep was the only variation. Water in the fuel blocks only, with dry control columns, is about 500 pcm more reactive: the reported worst flooding margin (3,887 pcm) was not the worst arrangement | The final audit asked where the water was put and ran the two other arrangements. The S3 margin is now 3,379 +/- 75 pcm. Lesson: a bounding case has to bound every free choice in it (here, where the water sits), not only the one that was swept |
+| 2026-12-06 | The team sheet and D016 gave the 60-year fuel use as 73 core loads per unit. The number follows from the energy delivered (50 MWt for 60 years), so it is 73 loads for the plant however many units share the load; with two units the old wording would have doubled the fuel and waste figures | Read during the final audit against the two-unit strategy in the same document. Reworded in `BASELINE.md` v1.0, D016 and C2 |
 | 2026-12-06 | The worst burnt-fuel flood density was reported as below 0.2 g/cm3 before the lower densities had run; the runs then put it between 0.2 and 0.4 | The runs themselves. A result is now stated only once the run that gives it has finished |
 

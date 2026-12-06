@@ -124,3 +124,11 @@ stuck rod hot,explicit,900.0,900.0,helium,,True,0-0,0.85597,0.00079,16826,108,Tr
 "stuck rod [BURNT_STEP=17, BURNT_XENON=False, BURNT_NP239_DECAY=True]",explicit,293.6,293.6,helium,,True,0-0,0.95641,0.00079,4558,86,True,True,True,r5,runs/accident_stuck_rod__BURNT_STEP_17__BURNT_XENON_False__BURNT_NP239_DECAY_True__explicit_r5,791.4
 "stuck rod [BURNT_STEP=16, BURNT_XENON=False, BURNT_NP239_DECAY=True]",explicit,293.6,293.6,helium,,True,0-0,0.9583,0.00074,4351,81,True,True,True,r5,runs/accident_stuck_rod__BURNT_STEP_16__BURNT_XENON_False__BURNT_NP239_DECAY_True__explicit_r5,785.0
 "stuck rod [BURNT_STEP=15, BURNT_XENON=False, BURNT_NP239_DECAY=True]",explicit,293.6,293.6,helium,,True,0-0,0.95428,0.00077,4791,84,True,True,False,r5,runs/accident_stuck_rod__BURNT_STEP_15__BURNT_XENON_False__BURNT_NP239_DECAY_True__explicit_r5,796.6
+flooded fuel only,explicit,293.6,293.6,water,0.4,True,,0.96731,0.0007,3379,75,True,True,True,r5,runs/accident_flooded_fuel_only_water0p4_explicit_r5,141.4
+flooded fuel only,explicit,293.6,293.6,water,0.2,True,,0.94773,0.00076,5516,85,True,True,False,r5,runs/accident_flooded_fuel_only_water0p2_explicit_r5,193.5
+flooded fuel only,explicit,293.6,293.6,water,0.7,True,,0.93035,0.00078,7487,90,True,True,True,r5,runs/accident_flooded_fuel_only_water0p7_explicit_r5,149.0
+flooded fuel only,explicit,293.6,293.6,water,0.998,True,,0.87465,0.00072,14332,94,True,True,True,r5,runs/accident_flooded_fuel_only_water0p998_explicit_r5,130.1
+flooded control only,explicit,293.6,293.6,helium,0.4,True,,0.79504,0.00072,25779,115,True,True,True,r5,runs/accident_flooded_control_only_water0p4_explicit_r5,237.1
+flooded control only,explicit,293.6,293.6,helium,0.998,True,,0.78775,0.00068,26944,110,True,True,True,r5,runs/accident_flooded_control_only_water0p998_explicit_r5,242.2
+flooded fuel only,explicit,293.6,293.6,water,0.3,True,,0.96567,0.00072,3555,78,True,True,True,r5,runs/accident_flooded_fuel_only_water0p3_explicit_r5,183.4
+flooded fuel only,explicit,293.6,293.6,water,0.5,True,,0.95961,0.00073,4209,79,True,True,True,r5,runs/accident_flooded_fuel_only_water0p5_explicit_r5,165.1

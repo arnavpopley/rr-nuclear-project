@@ -135,6 +135,27 @@ def test_water_fills_gas_spaces():
     assert_area(areas, "water", hand)
 
 
+def test_uneven_flooding_puts_water_on_one_side_only():
+    """Fuel-only flooding wets the fuel blocks and leaves the control
+    columns in helium; control-only flooding is the reverse."""
+    fuel_gas = 18 * (210 * GAP_AREA + 102 * COOLANT_AREA
+                     + 6 * SMALL_COOLANT_AREA
+                     + 6 * math.pi * (p.BP_HOLE_RADIUS ** 2
+                                      - p.BP_COMPACT_RADIUS ** 2))
+    control_gas = (core.count_columns()["control"] * 3 * math.pi
+                   * p.CONTROL_HOLE_RADIUS ** 2)
+    for coolant, control, wet, dry in (
+            ("water", "helium", fuel_gas, control_gas),
+            ("helium", "water", control_gas, fuel_gas)):
+        state = core.CoreState(coolant=coolant, water_density=0.5,
+                               control_coolant=control)
+        model = core.build_model(homogenised=True, state=state)
+        areas = checks.sample_areas(model.geometry, p.CORE_OUTER_RADIUS,
+                                    n_points=N_POINTS)
+        assert_area(areas, "water", wet)
+        assert_area(areas, "helium", dry)
+
+
 @pytest.mark.parametrize("homogenised", [True, False])
 def test_every_material_follows_the_core_state(homogenised):
     """Fuel-side materials at the fuel temperature, the rest at the

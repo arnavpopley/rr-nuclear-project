@@ -170,3 +170,11 @@ runs/core_UCO_15.5_homogenised_r2_MATRIX_DENSITY1.74/statepoint.250.h5,10000,250
 /Users/arnavpopley/rr-nuclear-project/runs/accident_stuck_rod__BURNT_STEP_17__BURNT_XENON_False__BURNT_NP239_DECAY_True__explicit_r5/statepoint.250.h5,10000,250,100,1,791.4,0.95641,0.00079,1.05,0.01885,8.5184,8.508,8.5038,1.26,2.11,True
 /Users/arnavpopley/rr-nuclear-project/runs/accident_stuck_rod__BURNT_STEP_16__BURNT_XENON_False__BURNT_NP239_DECAY_True__explicit_r5/statepoint.250.h5,10000,250,100,1,785.0,0.9583,0.00074,0.3,0.01855,8.5083,8.5082,8.5088,0.14,0.67,True
 /Users/arnavpopley/rr-nuclear-project/runs/accident_stuck_rod__BURNT_STEP_15__BURNT_XENON_False__BURNT_NP239_DECAY_True__explicit_r5/statepoint.250.h5,10000,250,100,1,796.6,0.95428,0.00077,0.52,0.01854,8.5184,8.519,8.5076,2.92,3.24,False
+/Users/arnavpopley/rr-nuclear-project/runs/accident_flooded_fuel_only_water0p4_explicit_r5/statepoint.250.h5,10000,250,100,1,141.4,0.96731,0.0007,0.41,0.0102,8.5189,8.4845,8.4811,0.61,1.75,True
+/Users/arnavpopley/rr-nuclear-project/runs/accident_flooded_fuel_only_water0p2_explicit_r5/statepoint.250.h5,10000,250,100,1,193.5,0.94773,0.00076,0.97,0.01281,8.5312,8.5116,8.503,4.89,0.18,False
+/Users/arnavpopley/rr-nuclear-project/runs/accident_flooded_fuel_only_water0p7_explicit_r5/statepoint.250.h5,10000,250,100,1,149.0,0.93035,0.00078,0.55,0.0078,8.5068,8.4659,8.4526,1.51,0.83,True
+/Users/arnavpopley/rr-nuclear-project/runs/accident_flooded_fuel_only_water0p998_explicit_r5/statepoint.250.h5,10000,250,100,1,130.1,0.87465,0.00072,0.5,0.00621,8.4815,8.437,8.4156,1.93,1.34,True
+/Users/arnavpopley/rr-nuclear-project/runs/accident_flooded_control_only_water0p4_explicit_r5/statepoint.250.h5,10000,250,100,1,237.1,0.79504,0.00072,1.0,0.01372,8.5828,8.5528,8.5673,2.15,0.16,True
+/Users/arnavpopley/rr-nuclear-project/runs/accident_flooded_control_only_water0p998_explicit_r5/statepoint.250.h5,10000,250,100,1,242.2,0.78775,0.00068,0.64,0.01138,8.5869,8.5747,8.5783,0.59,0.33,True
+/Users/arnavpopley/rr-nuclear-project/runs/accident_flooded_fuel_only_water0p3_explicit_r5/statepoint.250.h5,10000,250,100,1,183.4,0.96567,0.00072,0.8,0.01133,8.5238,8.4823,8.4921,2.05,0.32,True
+/Users/arnavpopley/rr-nuclear-project/runs/accident_flooded_fuel_only_water0p5_explicit_r5/statepoint.250.h5,10000,250,100,1,165.1,0.95961,0.00073,0.97,0.00932,8.5141,8.4702,8.4749,0.65,0.09,True
