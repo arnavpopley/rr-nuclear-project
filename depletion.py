@@ -27,6 +27,7 @@ Usage:
 
 import argparse
 import csv
+import math
 import os
 import time
 from pathlib import Path
@@ -51,17 +52,23 @@ def specific_power():
     return p.THERMAL_POWER_MWT * 1e6 / (uranium * n_blocks)
 
 
-def build_block_model(poison=False):
-    """Return the explicit block model set up for depletion.
+def build_block_model(poison=False, homogenised=False):
+    """Return the block model set up for depletion.
 
     Sets the volume of the shared fuel material (and the poison, if any)
-    so reaction rates can be normalised.
+    so reaction rates can be normalised. Homogenised fuel (poison still
+    explicit) is for scoping poison designs only.
     """
-    model = block.build_model(homogenised=False, poison=poison)
+    model = block.build_model(homogenised=homogenised, poison=poison)
     model.settings.particles = p.DEPLETION_PARTICLES
     model.settings.batches = p.DEPLETION_BATCHES
     model.settings.inactive = p.DEPLETION_INACTIVE
     volumes = block.depletable_volumes(poison)
+    if homogenised:
+        del volumes[f"{p.KERNEL_MATERIAL} kernel"]
+        volumes["homogenised compact"] = (
+            block.count_sites(poison)["fuel"] * math.pi
+            * p.COMPACT_RADIUS ** 2 * p.UNIT_CELL_HEIGHT)
     for mat in model.geometry.get_all_materials().values():
         if mat.name in volumes:
             mat.depletable = True
@@ -69,15 +76,20 @@ def build_block_model(poison=False):
     return model
 
 
+# Suffix for scoping variants (homogenised fuel, params overrides),
+# set by main(); empty for the reference runs.
+VARIANT = ""
+
+
 def run_dir(poison):
     """Return the working folder of a depletion run."""
     tag = "poison" if poison else "nopoison"
-    return RUN_ROOT / f"depletion_{tag}_{p.MODEL_REVISION}"
+    return RUN_ROOT / f"depletion_{tag}_{p.MODEL_REVISION}{VARIANT}"
 
 
-def run(poison=False, scope=False):
+def run(poison=False, scope=False, homogenised=False):
     """Run the depletion (or one scoping step) and return elapsed s."""
-    model = build_block_model(poison)
+    model = build_block_model(poison, homogenised)
     folder = run_dir(poison) / ("scope" if scope else "")
     os.makedirs(folder, exist_ok=True)
     start = time.time()
@@ -168,7 +180,7 @@ def summarise(cases=(False, True)):
             k_core = k * k_core0 / k[0]
             s_core = k_core * np.hypot(s / k, s_core0 / k_core0)
         path = Path(f"results/depletion_{tag.replace(' ', '_')}_"
-                    f"{p.MODEL_REVISION}.csv")
+                    f"{p.MODEL_REVISION}{VARIANT}.csv")
         with open(path, "w", newline="") as f:
             writer = csv.writer(f)
             writer.writerow(["days", "burnup_mwd_kg", "k_block", "sigma",
@@ -197,7 +209,8 @@ def summarise(cases=(False, True)):
     sec.set_xlabel("Full-power days")
     ax.legend(fontsize=7)
     fig.tight_layout()
-    fig.savefig(f"figures/depletion_{p.MODEL_REVISION}.png", dpi=150)
+    fig.savefig(f"figures/depletion_{p.MODEL_REVISION}{VARIANT}.png",
+                dpi=150)
     plt.close(fig)
 
 
@@ -273,13 +286,23 @@ def main():
     parser.add_argument("--summary", action="store_true")
     parser.add_argument("--core-series", action="store_true")
     parser.add_argument("--steps", nargs="*", type=int, default=None)
+    parser.add_argument("--homogenised", action="store_true",
+                        help="homogenised fuel, for poison scoping")
+    parser.add_argument("--set", nargs="*", default=[],
+                        metavar="NAME=VALUE",
+                        help="override params values (poison scoping)")
     args = parser.parse_args()
+    global VARIANT
+    label = core.apply_overrides(args.set)
+    VARIANT = ("_homog" if args.homogenised else "") + (
+        "_" + "".join(ch if ch.isalnum() else "_" for ch in label)
+        if label else "")
     if args.summary:
         summarise()
     elif args.core_series:
         core_series(args.poison, args.steps)
     else:
-        elapsed = run(args.poison, args.scope)
+        elapsed = run(args.poison, args.scope, args.homogenised)
         print(f"Elapsed {elapsed / 60:.1f} min")
 
 

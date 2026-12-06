@@ -117,6 +117,7 @@ Statistical uncertainty is about 0.001 on each value.
 ## Not available yet, in the order it will arrive
 
 1. Core lifetime and refuelling interval: the burn-up runs show the
-   burnable poison burns out too slowly, so the poison design is
-   being revisited. Expect the cycle length to change.
+   burnable poison loses worth faster than the fuel loses reactivity,
+   so the excess climbs through the cycle. The poison design is being
+   revisited. Expect the cycle length to change.
 2. Shutdown margins through life
