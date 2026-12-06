@@ -80,6 +80,11 @@ def run_case(name, state, homogenised, tag=""):
     model = core.build_model(homogenised=homogenised, state=state)
     slug = "".join(ch if ch.isalnum() or ch in "-_" else "_"
                    for ch in (name + tag).replace(".", "p"))
+    if state.coolant == "water" and "sweep" not in name:
+        # The density is not in the case name (it has its own column),
+        # so it goes in the folder name or runs at other densities
+        # would overwrite this one's statepoint.
+        slug += f"_water{state.water_density:g}".replace(".", "p")
     run_dir = Path("runs") / f"accident_{slug}_{mode}_{p.MODEL_REVISION}"
     os.makedirs(run_dir, exist_ok=True)
     statepoint = model.run(cwd=run_dir, output=False)

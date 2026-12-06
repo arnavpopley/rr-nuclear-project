@@ -1,6 +1,8 @@
-# Core baseline v0.7 (6 Dec 2026)
+# Core baseline v0.8 (6 Dec 2026)
 
-Changes in v0.7: core lifetime 335 full-power days; refuelling every
+Changes in v0.8: shutdown margins confirmed at the peak of excess
+reactivity; end-of-life temperature coefficients and power shape;
+design unchanged. Changes in v0.7: core lifetime 335 full-power days; refuelling every
 300 full-power days; two units for 100% availability (D016). Changes in v0.6: k over the first 200 days and shutdown margins at 200
 days added; design unchanged. Changes in v0.5: power shape and decay heat added. Changes in v0.4 (from v0.3): TRISO packing 8% (was 10%), set by partial flooding
 (DECISIONS.md D013). Uranium inventory, particle count and burn-up rate
@@ -127,14 +129,19 @@ Statistical uncertainty is about 0.001 on each value.
   factor needs two units refuelled at different times (D016). This
   changes the unit count for transport, siting and waste. Team call
   on 2 x 20 MWe or 2 x 10 MWe plus storage.
-- Shutdown margins at 200 days, cold: rods in 28,946 +/- 116 pcm;
-  flooded 12,376 +/- 80 pcm; central pair stuck 4,861 +/- 87 pcm. All
-  pass.
+- Shutdown margins at the peak of excess reactivity (200 days), cold:
+  rods in 28,946 +/- 116 pcm; flooded, worst water density 11,140 +/-
+  85 pcm; central pair stuck 4,861 +/- 87 pcm. All pass. Worst
+  through life: flooding 3,887 pcm (fresh fuel), stuck rod 4,861 pcm
+  (200 days).
+- End of life (334 days): temperature coefficient still negative
+  everywhere, total -4.9 to -8.3 pcm/K (was -7.8 to -8.6 fresh).
+  Inner columns at 1.13 times the mean (1.10 fresh), hottest block
+  1.38 (1.34 fresh); decay heat peak with that shape 1,285 C.
 
-## Not available yet, in the order it will arrive
+## Not available yet
 
-1. Shutdown margins confirmed at the exact peak of excess reactivity
-   (running)
-2. Temperature coefficients and power shape at end of life (running)
-3. Helena: the fuel's qualified burn-up limit, which may shorten the
+1. Helena: the fuel's qualified burn-up limit, which may shorten the
    300-day interval
+2. Nathan: cycle efficiency and helium temperatures (every number here
+   scales with thermal power)

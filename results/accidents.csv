@@ -106,3 +106,9 @@ stuck rod,explicit,293.6,293.6,helium,,True,0-0,0.94353,0.00075,5985,84,True,Tru
 "rods in cold [BURNT_STEP=20, BURNT_XENON=False]",explicit,293.6,293.6,helium,,True,,0.77552,0.0007,28946,116,True,True,True,r5,runs/accident_rods_in_cold__BURNT_STEP_20__BURNT_XENON_False__explicit_r5,747.4
 "flooded [BURNT_STEP=20, BURNT_XENON=False]",explicit,293.6,293.6,water,0.4,True,,0.88987,0.00063,12376,80,True,True,True,r5,runs/accident_flooded__BURNT_STEP_20__BURNT_XENON_False__explicit_r5,510.3
 "stuck rod [BURNT_STEP=20, BURNT_XENON=False]",explicit,293.6,293.6,helium,,True,0-0,0.95364,0.00079,4861,87,True,True,True,r5,runs/accident_stuck_rod__BURNT_STEP_20__BURNT_XENON_False__explicit_r5,811.7
+"flooded [BURNT_STEP=20, BURNT_XENON=False]",explicit,293.6,293.6,water,0.2,True,,0.89977,0.00069,11140,85,True,True,True,r5,runs/accident_flooded__BURNT_STEP_20__BURNT_XENON_False__explicit_r5,562.2
+"flooded [BURNT_STEP=20, BURNT_XENON=False]",explicit,293.6,293.6,water,0.7,True,,0.82595,0.00061,21072,89,True,True,True,r5,runs/accident_flooded__BURNT_STEP_20__BURNT_XENON_False__explicit_r5,401.2
+"flooded [BURNT_STEP=20, BURNT_XENON=False]",explicit,293.6,293.6,water,0.998,True,,0.75419,0.00066,32593,115,True,True,True,r5,runs/accident_flooded__BURNT_STEP_20__BURNT_XENON_False__explicit_r5,362.6
+"flooded [BURNT_STEP=20, BURNT_XENON=False]",explicit,293.6,293.6,water,0.1,True,,0.86812,0.00079,15191,105,True,True,True,r5,runs/accident_flooded__BURNT_STEP_20__BURNT_XENON_False__explicit_r5,638.2
+"flooded [BURNT_STEP=20, BURNT_XENON=False]",explicit,293.6,293.6,water,0.05,True,,0.83422,0.00073,19873,104,True,True,True,r5,runs/accident_flooded__BURNT_STEP_20__BURNT_XENON_False__explicit_r5,677.4
+"flooded [BURNT_STEP=20, BURNT_XENON=False]",explicit,293.6,293.6,water,0.02,True,,0.80176,0.00074,24726,115,True,True,False,r5,runs/accident_flooded__BURNT_STEP_20__BURNT_XENON_False__explicit_r5,697.7

@@ -266,6 +266,13 @@ AXIAL_PEAKING = 1.22
 # from the same run (results/power_columns_fresh_r5.csv; mean of the
 # six and twelve columns). The volume-weighted mean is 1.
 RING_POWER = (1.1027, 0.9487)
+# The same at the end of life (depletion step 24, 334 d), from
+# `python power.py --set BURNT_STEP=24`
+# (results/power_columns_BURNT_STEP24_r5.csv, axial peak 1.217 +/- 0.005,
+# rounded up). Every kernel there has the core-average composition, so
+# the faster burn-up of ring 1 is not felt; this overstates the tilt.
+RING_POWER_EOL = (1.1328, 0.9336)
+AXIAL_PEAKING_EOL = 1.22
 # Full-power operation before shutdown, years: used only by the
 # Way-Wigner sensitivity case. PLACEHOLDER until the depletion study
 # sets the refuelling interval.

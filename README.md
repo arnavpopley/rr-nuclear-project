@@ -154,12 +154,29 @@ FLOOD_WATER_DENSITY=0.4`):
   in burnt fuel (measured; why is not yet investigated).
 - Helium removed was not rerun: at BOL it differs from rods in cold by
   203 +/- 168 pcm, under 1.5 sigma.
-- The worst water density was set on fresh fuel (0.4 g/cm3) and has not
-  been re-swept for burnt fuel. With 12,376 pcm of margin a shift in the
-  worst density is unlikely to matter, but it is not checked.
-- Excess is still rising at 200 days, so this is not yet the worst point
-  in life. The cases are rerun at the peak-excess step once the
-  extension run finds it.
+- Water re-swept for burnt fuel, explicit, same conditions (`python
+  accidents.py --cases flooded --set BURNT_STEP=20 BURNT_XENON=False
+  FLOOD_WATER_DENSITY=x`):
+
+| Water (g/cm3) | 0.02 | 0.05 | 0.1 | 0.2 | 0.4 | 0.7 | 0.998 |
+|---|---|---|---|---|---|---|---|
+| k_eff | 0.80176 | 0.83422 | 0.86812 | **0.89977** | 0.88987 | 0.82595 | 0.75419 |
+| Margin (pcm) | 24,726 +/- 115 | 19,873 +/- 104 | 15,191 +/- 105 | **11,140 +/- 85** | 12,376 +/- 80 | 21,072 +/- 89 | 32,593 +/- 115 |
+
+  The worst sampled density moves to 0.2 g/cm3 in burnt fuel; the
+  worst margin through life is **11,140 +/- 85 pcm**, far above BOL's
+  3,887. BOL stays the bounding point for flooding. The 0.02 g/cm3 run
+  was flagged (k by generation z 5.14); its active k halves agree
+  (0.80195, 0.80209, sigma of the mean 0.00145) and the case is not the
+  worst one. Kept. These seven runs shared one folder, so only the last
+  statepoint survives; the values are in `results/accidents.csv`
+  (lessons log).
+- Peak of excess: direct core runs at steps 18 and 21 (`python
+  depletion.py --core-series --poison --steps 18 21`) give 1.08783 +/-
+  0.00070 at 167 d and 1.07901 +/- 0.00069 at 234 d, both below step
+  20's 1.09101 +/- 0.00066. Step 20 is the highest-excess point
+  sampled, so these are the through-life worst cases for the stuck rod
+  and rods in.
 
 The r2 design fails by far more than any statistical or modelling
 uncertainty, so its flooded and helium-removed cases were scoped
@@ -202,6 +219,35 @@ Table: `results/feedback_coefficients.csv`; figure:
   window means are flat to +/- 0.006 from batch 26 on, and the flag
   comes from one high window just before the active batches start.
   Kept; see the lessons log.
+
+End of life (r5, burnt fuel of depletion step 24, 334 d, 100 MWd/kg,
+core k 1.00111 +/- 0.00072; equilibrium xenon; same model and seed
+otherwise; `python feedback.py --series fuel expanded --set
+BURNT_STEP=24`, then `--series graphite --temperatures 293.6`, then
+`--summary --set BURNT_STEP=24`; `results/feedback_coefficients_step24.csv`,
+`figures/feedback_r5_step24.png`):
+
+| Interval | Fuel (pcm/K) | Expanded graphite (pcm/K) | Total (pcm/K) | Total at BOL (pcm/K) |
+|---|---|---|---|---|
+| 293.6-600 K | -3.17 +/- 0.33 | -1.71 +/- 0.31 | **-4.88 +/- 0.46** | -8.09 +/- 0.42 |
+| 600-900 K | -3.51 +/- 0.33 | -2.02 +/- 0.33 | **-5.53 +/- 0.47** | -8.59 +/- 0.44 |
+| 900-1200 K | -2.45 +/- 0.33 | -2.76 +/- 0.33 | **-5.21 +/- 0.47** | -8.38 +/- 0.47 |
+| 1200-1500 K | -3.15 +/- 0.33 | -5.16 +/- 0.32 | **-8.31 +/- 0.46** | -7.77 +/- 0.47 |
+
+- Negative throughout at end of life too, every interval resolved at
+  over 10 sigma. The total weakens by about 3 pcm/K below 1200 K, almost
+  all from the graphite: burnt fuel has plutonium, whose 0.3 eV
+  resonance gains as the spectrum warms. That is an explanation, not
+  tested here.
+- The first summary paired fuel and graphite intervals in order rather
+  than by temperature and, with the 293.6 K graphite point not yet run,
+  printed wrong totals. Caught on reading the output; the code now
+  matches intervals by temperature and stops if one is missing (lessons
+  log).
+- The 293.6 K graphite run was flagged (entropy z 3.66, k by
+  generation z 2.03). 25-batch windows: entropy 8.692-8.705 with no
+  trend, active k halves 1.01104 and 1.01205 against a 0.00135 sigma of
+  the mean. Kept.
 
 ## Depletion results log (`depletion.py`)
 
@@ -277,6 +323,7 @@ depletion of the redesign was stopped (see lessons log).
 | Date | Case | Command | Result | Notes |
 |---|---|---|---|---|
 | 2026-12-06 | r5, fresh fuel, hot, rods out, explicit TRISO | `python power.py` | Axial peak **1.215 +/- 0.005** (8 cm bins, at the mid-plane); column peak **1.108** (ring 1), lowest 0.920 (ring 2 corner); block peak **1.343** (ring 1, middle layer) | k = 1.06394 +/- 0.00072, identical to the rods-out hot run with the same seed, as it should be: tallies do not change the random walk. 9 min. Power outside fuel columns 3.5e-7 of the total. Ring 1 averages 1.103, ring 2 0.949. Ring 2 splits in two: columns facing a corner of the control ring (three control neighbours) run at 0.92-0.94, the others at 0.96-0.97 |
+| 2026-12-06 | r5, end of life (step 24, 334 d), hot, rods out, explicit | `python power.py --set BURNT_STEP=24` | Axial peak **1.217 +/- 0.005**; column peak **1.139** (ring 1), lowest 0.897; block peak **1.377** | k = 1.00111 +/- 0.00072, identical to the step 24 core-series run (same seed). Ring 1 averages 1.133, ring 2 0.934: the poison has burnt out, so the centre gains. Every kernel has the core-average composition, so the real ring 1, which burns faster, would sit lower; this overstates the tilt. `results/power_columns_BURNT_STEP24_r5.csv`, `figures/power_BURNT_STEP24_r5.png` |
 
 - The six ring-1 columns should be equal by symmetry; they spread over
   1.097-1.108, about 8 times the quoted tally sigma of 0.0014. Tally
@@ -299,6 +346,7 @@ depletion of the redesign was stopped (see lessons log).
 | 2026-12-04 | *Superseded by the r5 row below.* DLOFC, reference and six one-at-a-time sensitivities, r3 core | `python decay_heat.py` | Peak fuel 1,313 C at 8.8 h; vessel 394 C. **Passes** the 1,600 C limit | Sensitivities: unirradiated graphite 1,088 C; 8e25 n/m2 1,335 C; no margin 1,254 C; Way-Wigner 1,256 C; axial peaking 1.6 1,411 C; initial fuel 1,100 C 1,468 C. Power that just reaches 1,600 C: 69.7 MWt (8.70 W/cm3). Energy balance error below 1e-12. 7.9 min. Axial peaking 1.4 and helium temperatures are placeholders |
 | 2026-12-04 | MHTGR-350 check | `python decay_heat.py --mhtgr` | 1,453 C at 90 h (peaking 1.0); 1,879 C at 105 h (1.4) | Published about 1,370 C at 55 h ([K89]); the model reads high, as expected without axial conduction |
 | 2026-12-06 | DLOFC, r5 core, measured power shape | `python decay_heat.py` | Peak fuel **1,279 C at 8.1 h**; vessel 383 C. **Passes** the 1,600 C limit | Axial peaking 1.22 and ring powers 1.103 / 0.949 from `power.py` (was a uniform annulus at a placeholder 1.4). Sensitivities: unirradiated graphite 1,074 C; 8e25 n/m2 1,299 C; no margin 1,225 C; Way-Wigner 1,223 C; axial peaking 1.6 1,476 C; initial fuel 1,100 C 1,436 C. Power that just reaches 1,600 C: 74.6 MWt (9.31 W/cm3). Energy error below 1e-12. 6.4 min. The change from the r3 row mixes three changes (fuel loading, axial peaking, radial split), so it is not attributed to any one. Still placeholders: initial fuel temperature 900 C, helium temperatures, operating time |
+| 2026-12-06 | DLOFC, end-of-life power shape added as a sensitivity | `python decay_heat.py` | Reference unchanged at 1,279 C; **end-of-life shape 1,285 C at 8.1 h**. Passes | Ring powers 1.133 / 0.934 and axial peaking 1.22 from the step 24 power run (`params.RING_POWER_EOL`). Other rows reproduce the line above exactly |
 
 ## Lessons log
 
@@ -329,4 +377,7 @@ depletion of the redesign was stopped (see lessons log).
 | 2026-12-06 | The first draft of the direct-minus-ratio column was worked out by hand and was wrong by up to 140 pcm | Recomputed in Python before commit. Derived numbers in the logs are computed, not done by hand |
 | 2026-12-06 | A queued scoping job (poison redesign) started on its own when the previous queue ended, so two OpenMC jobs ran together for about 5 minutes, against the one-job rule | Process list check. Stopped the redesign queue, which D015 had made unnecessary. Results are unaffected (fixed seeds, separate folders); only speed suffers. Queues now get checked for pending waits before a new job is launched |
 | 2026-12-06 | An OpenMC depletion restart writes a new results file whose slots before the restart point are empty (time and k zero), not a copy of the history. Reading only that file would have put the extension's early steps at day 0 | Checked the first restart output by hand before any summary ran. `depletion.load` now joins the main file and the extension; `results_file(poison, step)` picks the file that holds a step |
+| 2026-12-06 | The end-of-life feedback summary paired the fuel and graphite intervals by position, so with one graphite point missing every total was matched to the wrong interval (for example fuel 293.6-600 K with graphite 600-900 K) | Reading the printed intervals against each other. Totals are now matched by temperature, and a missing interval stops the summary with a message; the BOL table reproduces unchanged |
+| 2026-12-06 | Flooded runs at different water densities shared one run folder, because the density is a results column, not part of the case name. Six statepoints were overwritten; the k values were already in `results/accidents.csv` | Noticed when inspecting a flagged run. Water cases now carry the density in the folder name |
+| 2026-12-06 | I told Arnav the worst burnt-fuel flood density had moved below 0.2 g/cm3 before the lower densities had run; they then showed it between 0.2 and 0.4 | The runs themselves. Claims about a result now wait for the result |
 

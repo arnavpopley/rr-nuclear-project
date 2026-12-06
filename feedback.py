@@ -242,9 +242,17 @@ def summarise():
                              "delta_sigma_pcm": round(sig),
                              "resolved_3sigma": abs(drho) > 3 * sig})
     # Total = fuel + expanded graphite (the graphite series with the
-    # expansion), interval by interval.
-    for (t1, t2, a_f, s_f, _, _), (_, _, a_e, s_e, _, _) in zip(
-            by_series["fuel"], by_series["expanded"]):
+    # expansion), interval by interval. Intervals are matched by their
+    # end temperatures; a missing one stops the summary rather than
+    # pairing the wrong intervals.
+    expanded = {(r[0], r[1]): r for r in by_series["expanded"]}
+    for t1, t2, a_f, s_f, _, _ in by_series["fuel"]:
+        if (t1, t2) not in expanded:
+            raise ValueError(
+                f"No expanded-graphite interval {t1}-{t2} K. The "
+                f"{p.AS_BUILT_TEMPERATURE} K point is the graphite "
+                "series run; run it first.")
+        _, _, a_e, s_e, _, _ = expanded[(t1, t2)]
         a, s = a_f + a_e, math.hypot(s_f, s_e)
         out_rows.append({"series": "total (fuel + expanded graphite)",
                          "t1": t1, "t2": t2, "pcm_per_k": round(a, 3),
@@ -307,6 +315,9 @@ def main():
     parser.add_argument("--set", nargs="*", default=[],
                         metavar="NAME=VALUE",
                         help="override params values, e.g. BURNT_STEP")
+    parser.add_argument("--temperatures", nargs="*", type=float,
+                        default=None,
+                        help="run only these points of each series")
     args = parser.parse_args()
     core.apply_overrides(args.set)
     if args.summary:
@@ -314,7 +325,8 @@ def main():
         return
     for series in args.series:
         for temperature in series_points(series):
-            run_point(series, temperature)
+            if args.temperatures is None or temperature in args.temperatures:
+                run_point(series, temperature)
 
 
 if __name__ == "__main__":

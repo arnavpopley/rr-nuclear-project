@@ -190,8 +190,14 @@ GAPS = {3: (p.EMISSIVITY_GRAPHITE, p.EMISSIVITY_METAL),
 
 
 def our_core(name="reference", fluence=p.GRAPHITE_FLUENCE,
-             initial_fuel_c=p.INITIAL_FUEL_ZONE_C, **kwargs):
-    """Return the DLOFC case for this design."""
+             initial_fuel_c=p.INITIAL_FUEL_ZONE_C, ring_power=None,
+             **kwargs):
+    """Return the DLOFC case for this design.
+
+    ring_power is (ring 1, ring 2) column power over the core mean;
+    default params.RING_POWER (fresh fuel).
+    """
+    ring_power = p.RING_POWER if ring_power is None else ring_power
     import inventory
 
     counts = core.count_columns()
@@ -223,10 +229,10 @@ def our_core(name="reference", fluence=p.GRAPHITE_FLUENCE,
         # power (power.py); the fuel volume-weighted mean is 1.
         graphite_zone("fuel ring 1", r_centre, r_ring1,
                       h451(p.BLOCK_CONDUCTIVITY_FACTOR), fuel_density,
-                      fuel_k, heated=p.RING_POWER[0]),
+                      fuel_k, heated=ring_power[0]),
         graphite_zone("fuel ring 2", r_ring1, r_fuel,
                       h451(p.BLOCK_CONDUCTIVITY_FACTOR), fuel_density,
-                      fuel_k, heated=p.RING_POWER[1]),
+                      fuel_k, heated=ring_power[1]),
         graphite_zone("replaceable reflector", r_fuel, r_repl, h451(1.0),
                       density, 0.5 * (fuel_k + inlet)),
         graphite_zone("permanent reflector", r_repl, r_perm,
@@ -427,6 +433,9 @@ def sensitivity_cases():
                 decay_form="way-wigner"),
         replace(our_core("axial peaking 1.6"), axial_peaking=1.6),
         our_core("initial fuel zone 1100 C", initial_fuel_c=1100.0),
+        replace(our_core("end-of-life power shape",
+                         ring_power=p.RING_POWER_EOL),
+                axial_peaking=p.AXIAL_PEAKING_EOL),
     ]
 
 
