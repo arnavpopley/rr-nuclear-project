@@ -3,6 +3,45 @@
 Core neutronics for the Rolls-Royce Advanced Modular Nuclear Reactor
 Competition: a 20 MWe prismatic HTGR for a data centre (Option 1).
 
+## Key results at a glance
+
+Design r5, as of `BASELINE.md` v1.0 (6 Dec 2026). `BASELINE.md` is the
+maintained copy of these numbers; this table says where each one is
+written and backed.
+
+| Question | Answer | Where it is written |
+|---|---|---|
+| Thermal power | 50 MWt for 20 MWe, on an assumed 40% efficiency | [BASELINE.md](BASELINE.md); [DECISIONS.md](DECISIONS.md) D007 |
+| Fuel | UCO TRISO, 19.75 wt% U-235, 8% packing in the compact. Enrichment and packing are set by the flooding case; the kernel is a working case | [BASELINE.md](BASELINE.md); D002, D012, D013 |
+| Core | 18 fuel columns x 5 blocks, 19 control columns, burnable poison in every fuel block | [BASELINE.md](BASELINE.md); D006, D009, D015 |
+| **Core life** | **335 full-power days** (100 GWd/tU): where the core can no longer stay critical | [Depletion log](#depletion-results-log-depletionpy); `results/depletion_core_with_poison_r5.csv` |
+| **Refuelling interval** | **Whole core every 300 full-power days** (90 GWd/tU average at discharge) | D016; [BASELINE.md](BASELINE.md) |
+| Continuous operation | One core must stop to refuel, so 100% availability needs two units refuelled at different times | D016; [REQUIREMENTS.md](REQUIREMENTS.md) C4 |
+| Fuel over 60 years | 73 core loads, about 12 t of uranium, for the plant in total | D016 and its final audit amendment |
+| **Maximum fuel temperature, accident** | **1,339 C** at 10.5 h in a depressurised loss of cooling, against a 1,600 C limit | [Decay heat log](#decay-heat-results-log-decay_heatpy-no-openmc); `results/decay_heat_summary.csv` |
+| Maximum fuel temperature, normal operation | Not calculated yet (needs the helium temperatures). Placeholders: 900 C in the fuel zone at the hottest plane as the start of the accident case; 900 K everywhere in the neutronics | `params.py` (`INITIAL_FUEL_ZONE_C`, `FUEL_TEMPERATURE`); [Assumptions log](#assumptions-log) |
+| Shutdown margin, flooded | 3,379 +/- 75 pcm (worst arrangement and water density) | [Shutdown log](#shutdown-results-log-accidentspy); `results/accidents.csv` |
+| Shutdown margin, one rod pair stuck | 4,303 +/- 77 pcm (worst point in life, 167 days) | [Shutdown log](#shutdown-results-log-accidentspy) |
+| Shutdown margin, loss of coolant | 26,701 +/- 114 pcm | [Shutdown log](#shutdown-results-log-accidentspy) |
+| Temperature coefficient | Negative throughout: -7.8 to -8.6 pcm/K fresh, -4.9 to -8.3 pcm/K at end of life | [Feedback log](#feedback-results-log-feedbackpy); `results/feedback_coefficients.csv` |
+| Power shape | Axial peak 1.22; hottest block 1.34 times the mean (1.38 at end of life) | [Power log](#power-distribution-results-log-powerpy) |
+
+## Where everything is
+
+| File or folder | What it holds | Go here for |
+|---|---|---|
+| [BASELINE.md](BASELINE.md) | The current design and every number the team can use, with how firm each one is | A number to use in someone else's work |
+| [REQUIREMENTS.md](REQUIREMENTS.md) | Every requirement from the brief, its status (met, in progress, not done) and the evidence | Whether a requirement is met, and by what |
+| [DECISIONS.md](DECISIONS.md) | Each design decision (D001 to D016, then amendments): options, evidence, reason, likely question | Why the design is the way it is |
+| This README | The logs: [computational record](#computational-record), [assumptions](#assumptions-log), results ([core](#core-and-safety-results-log), [shutdown](#shutdown-results-log-accidentspy), [feedback](#feedback-results-log-feedbackpy), [burn-up](#depletion-results-log-depletionpy), [power](#power-distribution-results-log-powerpy), [decay heat](#decay-heat-results-log-decay_heatpy-no-openmc)) and [lessons](#lessons-log) | What was run, with the exact command; what was assumed; what went wrong and how it was caught |
+| [REFERENCES.md](REFERENCES.md) | Every source cited, with links, and the conflicts between sources | Where a dimension or property comes from |
+| `params.py` | Every input number, each with its source or marked PLACEHOLDER | The value behind any result |
+| `results/` | One CSV per study; `run_checks.csv` holds the statistical checks of every run | The raw numbers behind a table |
+| `figures/` | Plots of the shutdown cases, temperature feedback, burn-up, power shape and decay heat | Slides |
+| `unit_cell.py`, `block.py`, `core.py` | The model, from one coolant cell to the whole core | How the geometry and materials are built |
+| `accidents.py`, `feedback.py`, `depletion.py`, `power.py`, `decay_heat.py` | One script per study: shutdown cases, temperature coefficients, burn-up and lifetime, power shape, passive decay heat | Rerunning a result |
+| `inventory.py`, `checks.py`, `compute_record.py`, `tests/` | Masses and counts for the team sheet; geometry and statistics checks; the run-time record; the tests | Checking the model |
+
 ## Setup
 
 Needs OpenMC with the ENDF/B-VIII.0 HDF5 library, and
