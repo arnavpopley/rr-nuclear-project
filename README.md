@@ -215,7 +215,56 @@ FLOOD_WATER_DENSITY=0.4`):
   0.00070 at 167 d and 1.07901 +/- 0.00069 at 234 d, both below step
   20's 1.09101 +/- 0.00066. Step 20 is the highest-excess point
   sampled, so these are the through-life worst cases for the stuck rod
-  and rods in.
+  and rods in. **Superseded for the stuck rod** (next bullet): the
+  highest rods-out hot excess is not the lowest stuck-rod margin.
+- Stuck rod at neighbouring steps, cold, Xe-135 removed, Np-239
+  decayed to Pu-239 (`python accidents.py --cases "stuck rod" --set
+  BURNT_STEP=n BURNT_XENON=False BURNT_NP239_DECAY=True`):
+
+| Step | Days | k_eff | Margin (pcm) |
+|---|---|---|---|
+| 18 | 167.1 | 0.95874 +/- 0.00070 | **4,303 +/- 77** |
+| 20 | 200.5 | 0.95427 +/- 0.00079 | 4,792 +/- 86 |
+| 21 | 233.9 | 0.94219 +/- 0.00079 | 6,136 +/- 89 |
+
+  Step 18 is 489 +/- 115 pcm below step 20 (4.2 sigma), so the
+  tightest stuck-rod point lies at or before 167 d, although the hot
+  rods-out excess peaks at 200 d. Measured; the cause is not separated
+  by a run (the cold, xenon-free state and the central rod's share of
+  worth both change with burn-up). Earlier steps are being run to find
+  the minimum (see below).
+- Np-239 decay after shutdown (one change, step 20): stuck rod 4,792
+  +/- 86 against 4,861 +/- 87 without, a difference of -69 +/- 122 pcm,
+  not significant. Flooded 0.2 g/cm3: 0.89982 +/- 0.00069, 11,133 +/-
+  85 pcm, against 11,140 +/- 85. The Pu-239 from Np-239 decay is kept
+  in all later shutdown runs as the physically correct state.
+- BOL partial flooding at the lower densities, explicit (`python
+  accidents.py --cases flooded --set FLOOD_WATER_DENSITY=x`): 0.2
+  g/cm3 0.94551 +/- 0.00076, 5,763 +/- 85 pcm; 0.3 g/cm3 0.96097 +/-
+  0.00077, 4,061 +/- 83 pcm. Both above the 0.4 g/cm3 margin of 3,887
+  +/- 78, so 0.4 g/cm3 stays the worst BOL density (0.3 is 174 +/- 114
+  pcm higher, 1.5 sigma; a minimum between 0.3 and 0.4 cannot be
+  excluded at that resolution but would lie within about 200 pcm of
+  3,887).
+- Hot flooded case (rods in, 900 K, water in the coolant holes): not
+  run. The library has no thermal scattering data for hydrogen in water
+  at 900 K, and liquid water cannot exist at 900 K and 7 MPa; ingress
+  into a hot core is steam, bounded by the low-density cold cases.
+- Flagged-run reruns with longer settling (`--set
+  CORE_INACTIVE_BATCHES=200 CORE_BATCHES=350`), each against its
+  original:
+
+| Run | Original | Rerun | Difference (sigma) |
+|---|---|---|---|
+| Rods out hot, BOL | 1.06394 +/- 0.00072 | 1.06585 +/- 0.00067 | 1.9 |
+| Flooded 0.02 g/cm3, step 20 | 0.80176 +/- 0.00074 | 0.80091 +/- 0.00086 | 0.7 |
+| Fuel 1200 K (feedback) | 1.05086 +/- 0.00081 | 1.05230 +/- 0.00076 | 1.3 |
+| Fuel 1500 K (feedback) | 1.04118 +/- 0.00068 | 1.04047 +/- 0.00075 | 0.7 |
+| Graphite 293.6 K, step 24 | 1.01122 +/- 0.00070 | 1.01063 +/- 0.00078 | 0.6 |
+
+  Every rerun passes the checks and agrees within 2 sigma, so the
+  original values stand and the tables above are unchanged. The
+  flooded rerun had Np-239 decay off to match its original.
 
 The r2 design fails by far more than any statistical or modelling
 uncertainty, so its flooded and helium-removed cases were scoped
@@ -435,5 +484,6 @@ depletion of the redesign was stopped (see lessons log).
 | 2026-12-06 | The end-of-life feedback summary paired the fuel and graphite intervals by position, so with one graphite point missing every total was matched to the wrong interval (for example fuel 293.6-600 K with graphite 600-900 K) | Reading the printed intervals against each other. Totals are now matched by temperature, and a missing interval stops the summary with a message; the BOL table reproduces unchanged |
 | 2026-12-06 | Flooded runs at different water densities shared one run folder, because the density is a results column, not part of the case name. Six statepoints were overwritten; the k values were already in `results/accidents.csv` | Noticed when inspecting a flagged run. Water cases now carry the density in the folder name |
 | 2026-12-06 | Homogenised compacts read high, not low, when flooded: at 0.4 g/cm3 homogenised 0.96562 against explicit 0.96259. The 3,000-4,400 pcm underestimate holds only for the dry core, so the homogenised water sweep that picked the worst density was a scoping guide, not a bound | Independent review. Explicit BOL runs at 0.2 and 0.3 g/cm3 added |
+| 2026-12-06 | The stuck-rod case was run only at the step with the highest hot, rods-out excess (200 d), assuming that point is also the tightest for the stuck rod. A neighbouring step (167 d) gave a margin 489 +/- 115 pcm lower | Running the neighbouring steps the independent review asked for. The scan was extended to earlier steps; the worst case is now taken from a scan in the shutdown state itself, not from a proxy |
 | 2026-12-06 | The worst burnt-fuel flood density was reported as below 0.2 g/cm3 before the lower densities had run; the runs then put it between 0.2 and 0.4 | The runs themselves. A result is now stated only once the run that gives it has finished |
 

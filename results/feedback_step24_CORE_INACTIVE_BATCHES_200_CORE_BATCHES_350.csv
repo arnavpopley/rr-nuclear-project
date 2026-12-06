@@ -1,0 +1,2 @@
+series,temperature,fuel_t,graphite_t,expansion,packing_seed,k_eff,sigma,checks_pass,model_revision,run_dir,runtime_s
+graphite,293.6,900.0,293.6,1.0,1,1.01063,0.00078,True,r5,runs/feedback_graphite_293.6_explicit_r5_step24_CORE_INACTIVE_BATCHES_200_CORE_BATCHES_350,1496.5
