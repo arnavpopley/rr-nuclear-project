@@ -1,6 +1,7 @@
-# Core baseline v0.5 (6 Dec 2026)
+# Core baseline v0.6 (6 Dec 2026)
 
-Changes in v0.5: power shape and decay heat added. Changes in v0.4 (from v0.3): TRISO packing 8% (was 10%), set by partial flooding
+Changes in v0.6: k over the first 200 days and shutdown margins at 200
+days added; design unchanged. Changes in v0.5: power shape and decay heat added. Changes in v0.4 (from v0.3): TRISO packing 8% (was 10%), set by partial flooding
 (DECISIONS.md D013). Uranium inventory, particle count and burn-up rate
 are updated. Neutronics results below are all for this design (model
 r5), explicit TRISO.
@@ -114,10 +115,18 @@ Statistical uncertainty is about 0.001 on each value.
   limit is reached at about 75 MWt, so there is headroom on power.
   Uses placeholder helium temperatures (Nathan).
 
+- Through life (full core, burnt fuel): k starts at 1.065, dips to
+  1.031 at 10 days as xenon builds, then rises to 1.091 at 200 days as
+  the burnable poison burns out. The core has not run out of
+  reactivity by 200 full-power days (60 GWd/tU).
+- Shutdown margins at 200 days, cold: rods in 28,946 +/- 116 pcm;
+  flooded 12,376 +/- 80 pcm; central pair stuck 4,861 +/- 87 pcm. All
+  pass.
+
 ## Not available yet, in the order it will arrive
 
-1. Core lifetime and refuelling interval: the burn-up runs show the
-   burnable poison loses worth faster than the fuel loses reactivity,
-   so the excess climbs through the cycle. The poison design is being
-   revisited. Expect the cycle length to change.
-2. Shutdown margins through life
+1. Core lifetime and refuelling interval: longer than 200 days. The
+   burn-up run is being extended to 150 GWd/tU to find it. The fuel's
+   qualified burn-up limit (Helena) may end the cycle before
+   reactivity does.
+2. Shutdown margins at the point of highest excess reactivity

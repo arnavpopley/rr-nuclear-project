@@ -136,6 +136,31 @@ Finer water points (r5, homogenised, `python accidents.py --homogenised
 flooded case stands.
 Figure: `figures/accidents_explicit_r5.png`.
 
+Through life (r5, burnt fuel of depletion step 20, 200.5 full-power
+days, 60 MWd/kg; cold, Xe-135 removed as after a long shutdown, Sm-149
+kept; `python accidents.py --cases "rods out cold" "rods in cold"
+flooded "stuck rod" --set BURNT_STEP=20 BURNT_XENON=False
+FLOOD_WATER_DENSITY=0.4`):
+
+| Case | k_eff | Margin (pcm) | Fresh (BOL) margin | Verdict |
+|---|---|---|---|---|
+| Rods out cold | 1.18133 +/- 0.00079 | excess 15,350 +/- 57 | excess 12,050 +/- 61 | |
+| Rods in cold (S6 nominal) | 0.77552 +/- 0.00070 | **28,946 +/- 116** | 26,498 +/- 124 | **Pass** |
+| Flooded 0.4 g/cm3, rods in (S3) | 0.88987 +/- 0.00063 | **12,376 +/- 80** | 3,887 +/- 78 | **Pass** |
+| Centre pair stuck out (S5) | 0.95364 +/- 0.00079 | **4,861 +/- 87** | 5,985 +/- 84 | **Pass**, above the 1,000 pcm target |
+
+- The stuck-rod margin shrinks by 1,124 +/- 121 pcm as the cold excess
+  grows; it is now the tightest case. Flooding becomes far less severe
+  in burnt fuel (measured; why is not yet investigated).
+- Helium removed was not rerun: at BOL it differs from rods in cold by
+  203 +/- 168 pcm, under 1.5 sigma.
+- The worst water density was set on fresh fuel (0.4 g/cm3) and has not
+  been re-swept for burnt fuel. With 12,376 pcm of margin a shift in the
+  worst density is unlikely to matter, but it is not checked.
+- Excess is still rising at 200 days, so this is not yet the worst point
+  in life. The cases are rerun at the peak-excess step once the
+  extension run finds it.
+
 The r2 design fails by far more than any statistical or modelling
 uncertainty, so its flooded and helium-removed cases were scoped
 (homogenised) rather than run explicitly; explicit runs went to the
@@ -177,6 +202,45 @@ Table: `results/feedback_coefficients.csv`; figure:
   window means are flat to +/- 0.006 from batch 26 on, and the flag
   comes from one high window just before the active batches start.
   Kept; see the lessons log.
+
+## Depletion results log (`depletion.py`)
+
+Block: explicit TRISO, 900 K, 299 W/gU, CECM, ENDF/B-VIII.0 thermal
+chain, 5,000 particles x 50 active batches per solve. Core: full
+explicit r5 core, hot, all rods out, equilibrium xenon, every kernel and
+B4C particle given the block-average burnt composition.
+
+| Date | Case | Command | Result | Notes |
+|---|---|---|---|---|
+| 2026-12-05 | Block, no poison, 0-60 MWd/kg | `python depletion.py` | k-inf 1.71934 +/- 0.0020 fresh, 1.47825 +/- 0.0014 at 60 MWd/kg (200.5 d) | 321.9 min. `results/depletion_no_poison_r5.csv` |
+| 2026-12-05 | Block, with poison (r5), 0-60 MWd/kg | `python depletion.py --poison` | k-inf 1.33900 fresh, minimum 1.29395 at 3 MWd/kg (10 d), then **rising** to 1.39670 +/- 0.0015 at 60 MWd/kg | 582 min. The poison loses worth faster than the fuel loses reactivity. At 60 MWd/kg the gap to the no-poison run is still about 8,000 pcm in k-inf (1.478 against 1.397), so poison is left |
+| 2026-12-05 | Full core, no poison, fresh | `core_keff.csv` row "rods out (BURNABLE_POISON=False)" | 1.35622 +/- 0.00068 | Fresh poison worth in the core about 20,300 pcm |
+| 2026-12-06 | Full core over life, with poison (r5) | `python depletion.py --core-series --poison --steps 0 2 5 8 12 16 20` | see table below | About 15 min per run (550 nuclides per burnt material). All run checks pass |
+
+| Step | Days | Burn-up (MWd/kg) | Block k-inf | Core k, direct | Core k, ratio estimate | Direct minus ratio (pcm) |
+|---|---|---|---|---|---|---|
+| 0 | 0 | 0 | 1.33900 | 1.06515 +/- 0.00074 | 1.06394 | +114 |
+| 2 | 1.7 | 0.5 | 1.29785 | 1.03505 +/- 0.00067 | 1.03124 | +369 |
+| 5 | 10.0 | 3 | 1.29395 | 1.03064 +/- 0.00077 | 1.02815 | +242 |
+| 8 | 33.4 | 10 | 1.30865 | 1.03965 +/- 0.00073 | 1.03982 | -16 |
+| 12 | 66.8 | 20 | 1.32909 | 1.05387 +/- 0.00066 | 1.05607 | -208 |
+| 16 | 133.7 | 40 | 1.37139 | 1.08048 +/- 0.00070 | 1.08968 | -844 |
+| 20 | 200.5 | 60 | 1.39670 | 1.09101 +/- 0.00066 | 1.10979 | -1,692 |
+
+(Direct minus ratio in pcm is (k_direct - k_ratio)/k_ratio, rounded;
+the ratio estimate carries the block's 0.0015-0.002 sigma.)
+
+- Step 0 with the burnt-fuel route gives 1.06515 +/- 0.00074 against the
+  fresh-fuel core's 1.06394 +/- 0.00072: 1.2 sigma apart, so swapping in
+  the depleted compositions works.
+- The core does **not** run out of reactivity by 60 MWd/kg: k is
+  1.091 at 200 days and still rising. Lifetime is beyond the main run;
+  `python depletion.py --extend --poison` continues it to 150 MWd/kg.
+- The ratio estimate drifts from slightly low early to 1,690 pcm high at
+  200 days. Measured fact: the core gains less from poison burnout than
+  the block does. A likely reason, not tested: the infinite block has
+  no leakage, and leakage grows as the spectrum hardens with less B-10.
+  Lesson: use the direct series for the lifetime.
 
 ## Power distribution results log (`power.py`)
 
@@ -230,3 +294,7 @@ Table: `results/feedback_coefficients.csv`; figure:
 | 2026-12-04 | Bug: the homogenised compact took its temperature from `params.FUEL_TEMPERATURE` (900 K) instead of the core state, so the first three homogenised "cold" scoping cases had cold graphite but hot fuel. Caught by the sanity check: rods-out cold minus hot came out +7 +/- 61 pcm, where the MHTGR-350 supercell gives -4,057 pcm cold to hot ([R] p.63). Explicit runs were never affected | Fixed in `unit_cell.make_homogenised_compact`; `tests/test_geometry.py` now checks every material's temperature against the core state for both compact models. The three rows in `results/accidents.csv` (homogenised, before 20:17) are superseded and their run folders moved to `runs/superseded_homog_fuel_at_900K/` |
 | 2026-12-05 | The entropy level test flagged two of the twelve explicit feedback runs, both in the hot-fuel series. Each time the high window is the last inactive one, and the active windows are flat | Kept both after inspecting the windows (the k by generation test passed). Lesson: with ten 25-batch windows the 3-sigma entropy test fires on ordinary scatter often enough that every flag needs a look, not an automatic rerun |
 | 2026-12-05 | The depletion scope run took 13.3 min for one CECM step (three transport solves, about 4.4 min each). The planned 30 steps to 120 MWd/kg would have taken about 4.5 h per case, over the 4 h limit | Cut the burn-up range to 60 MWd/kg in 20 steps (D014), about 3 h per case. At 299 W/gU that is still 200 days, well past where the r5 core is expected to run out |
+| 2026-12-06 | D014 expected the r5 core to run out well before 60 MWd/kg, from the no-poison k-inf. With poison, the core k rises from day 10 and is still 1.091 at 200 days | The direct core series. Extended the run by restart (`--extend`) instead of rerunning from zero, as D014 allowed |
+| 2026-12-06 | The block-to-core ratio estimate was 1,690 pcm optimistic at 200 days against the direct core runs. Lifetime from the ratio would have been overstated | Running the direct core series alongside the cheap estimate. Lifetime is now taken from the direct series only |
+| 2026-12-06 | The first draft of the direct-minus-ratio column was worked out by hand and was wrong by up to 140 pcm | Recomputed in Python before commit. Derived numbers in the logs are computed, not done by hand |
+

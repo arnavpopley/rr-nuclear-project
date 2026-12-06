@@ -445,3 +445,46 @@ Entry format:
   per transport solve (the laptop throttles under sustained load), so
   each case takes about 5.5 h to 60 MWd/kg. Arnav approved runs past
   the 4 h limit; both cases run the full range above.
+- **Amendment, 6 Dec 2026 02:45:** the expectation above was wrong for
+  the poisoned core. Its k rises from day 10 and is 1.09101 +/- 0.00066
+  at 60 MWd/kg (direct core run), so the lifetime lies past the main
+  run. As planned under "Effect", the run is extended by restart:
+  `python depletion.py --extend --poison`, 9 steps of 10 MWd/kg to 150
+  MWd/kg (`params.DEPLETION_EXTEND_MWD_KG`), about 4-5 h. The answer to
+  the likely question changes: the run stopped at 60 MWd/kg on a
+  wrong expectation, which the direct core series caught.
+
+## D015: Keep the r5 burnable poison; no redesign for now
+
+- **Date:** 6 Dec 2026
+- **Decision:** Keep B4C particles at 2% packing in the six corner holes
+  (r5) rather than redesign the poison for slower burnout.
+- **Requirement:** S3-S6 through life (shutdown margins at every point
+  of the cycle); S2.
+- **Options considered:** Leave as is (chosen); larger B4C kernels
+  (150 or 250 micrometre radius) that burn out more slowly and flatten
+  k over life; a flooding-limited short cycle.
+- **Evidence:** The redesign was planned because the core excess rises
+  with burn-up and partial flooding was the tightest case at BOL. The
+  200-day shutdown runs (README shutdown log) show the opposite for
+  flooding: margin 12,376 +/- 80 pcm against 3,887 +/- 78 at BOL. The
+  stuck rod is now tightest at 4,861 +/- 87 pcm, still well above the
+  1,000 pcm target. Every case passes at 200 days.
+- **Why:** No requirement fails, and the poison is the MHTGR-350 lumped
+  burnable poison design ([S2] Table 2), closer to a built design than a
+  modified particle. A redesign would cost a full rerun of every case
+  for no requirement gained.
+- **Effect:** No change to `BASELINE.md` design numbers. The rising
+  excess means the control rods carry more of the reactivity late in
+  life (hot excess 6,010 pcm at BOL, 8,340 pcm at 200 days); rod worth
+  covers it (47,141 +/- 155 pcm hot at BOL).
+- **Confidence and what would change it:** Medium. 200 days is not the
+  peak of the excess. If the shutdown cases at the peak-excess step of
+  the extension fail or drop below 1,000 pcm, the poison redesign comes
+  back. The flooding worst density was set on fresh fuel and not
+  re-swept for burnt fuel.
+- **Likely question, and the answer:** "Your excess rises through life;
+  isn't that a control problem?" Yes, it is handled by rods, and the
+  shutdown cases are checked at the burnt state. A flatter curve would
+  need slower-burning poison; it is the known next step if margins fall.
+
