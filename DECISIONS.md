@@ -443,8 +443,8 @@ Entry format:
   the run only needs to pass the point where the core becomes subcritical.
 - **Amendment, 5 Dec 2026 11:10:** the full run slowed to about 8 min
   per transport solve (the laptop throttles under sustained load), so
-  each case takes about 5.5 h to 60 MWd/kg. Arnav approved runs past
-  the 4 h limit; both cases run the full range above.
+  each case takes about 5.5 h to 60 MWd/kg. Runs past the 4 h limit
+  were approved; both cases run the full range above.
 - **Amendment, 6 Dec 2026 02:45:** the expectation above was wrong for
   the poisoned core. Its k rises from day 10 and is 1.09101 +/- 0.00066
   at 60 MWd/kg (direct core run), so the lifetime lies past the main
