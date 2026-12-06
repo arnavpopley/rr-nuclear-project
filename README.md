@@ -41,12 +41,12 @@ Regenerate the table with `python compute_record.py` (writes
 | Study | Transport solves | Neutron histories | Hours |
 |---|---|---|---|
 | Fuel block burn-up (depletion) | 101 | 35 million | 16.9 |
-| Shutdown and flooding cases | 116 | 290 million | 5.8 |
-| Temperature coefficients | 22 | 55 million | 4.1 |
+| Shutdown and flooding cases | 125 | 314 million | 8.1 |
+| Temperature coefficients | 25 | 66 million | 4.8 |
 | Burnt-fuel full core (k over life) | 13 | 32 million | 3.4 |
 | Core reference runs | 6 | 15 million | 0.6 |
 | Power distribution | 2 | 5 million | 0.4 |
-| **Total** | **260** | **433 million** | **31.2** |
+| **Total** | **272** | **468 million** | **34.3** |
 
 - A transport solve is one OpenMC eigenvalue calculation. Histories
   count every batch, inactive ones included.
@@ -223,6 +223,9 @@ FLOOD_WATER_DENSITY=0.4`):
 
 | Step | Days | k_eff | Margin (pcm) |
 |---|---|---|---|
+| 15 | 117.0 | 0.95428 +/- 0.00077 | 4,791 +/- 84 (flagged, see below) |
+| 16 | 133.7 | 0.95830 +/- 0.00074 | 4,351 +/- 81 |
+| 17 | 150.4 | 0.95641 +/- 0.00079 | 4,558 +/- 86 |
 | 18 | 167.1 | 0.95874 +/- 0.00070 | **4,303 +/- 77** |
 | 20 | 200.5 | 0.95427 +/- 0.00079 | 4,792 +/- 86 |
 | 21 | 233.9 | 0.94219 +/- 0.00079 | 6,136 +/- 89 |
@@ -231,8 +234,21 @@ FLOOD_WATER_DENSITY=0.4`):
   tightest stuck-rod point lies at or before 167 d, although the hot
   rods-out excess peaks at 200 d. Measured; the cause is not separated
   by a run (the cold, xenon-free state and the central rod's share of
-  worth both change with burn-up). Earlier steps are being run to find
-  the minimum (see below).
+  worth both change with burn-up). Steps 15 to 17 were then run to find
+  the minimum: the margin has a flat bottom of 4,300-4,560 pcm from 134
+  to 167 d (steps 16 and 18 differ by 48 +/- 112 pcm; step 17's higher
+  value is 2 sigma from its neighbours) and rises on both sides (117 d
+  and 200 d, both about 4,790, each more than 4 sigma above step 18).
+  **Worst stuck-rod margin through life: 4,303 +/- 77 pcm at 167 d**,
+  the lowest point sampled; with 17-day steps and about 80 pcm per
+  point, the true minimum may lie up to about 250 pcm lower (3 sigma),
+  still over 4,000 pcm and four times the 1,000 pcm target. Step 15
+  was flagged (k by generation z 3.24, limit 3; entropy level, z 2.92)
+  and is not the limiting point, so it was kept and not rerun.
+- Hot stuck rod, BOL (central pair out, 900 K, fresh fuel; `python
+  accidents.py --cases "stuck rod hot"`): 0.85597 +/- 0.00079, margin
+  16,826 +/- 108 pcm, against 5,985 +/- 84 cold. Cold is the bounding
+  state, as D008 assumed.
 - Np-239 decay after shutdown (one change, step 20): stuck rod 4,792
   +/- 86 against 4,861 +/- 87 without, a difference of -69 +/- 122 pcm,
   not significant. Flooded 0.2 g/cm3: 0.89982 +/- 0.00069, 11,133 +/-

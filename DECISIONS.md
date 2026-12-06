@@ -488,6 +488,16 @@ Entry format:
   shutdown cases are checked at the burnt state. A flatter curve would
   need slower-burning poison; it is the known next step if margins fall.
 
+- **Amendment (6 Dec 2026, stuck-rod burn-up scan):** The stuck rod was
+  checked only at 200 days, the hot rods-out excess peak. Runs at 117 to
+  234 days (Np-239 decayed, README shutdown log) show the tightest
+  stuck-rod point is earlier: 4,303 +/- 77 pcm at 167 days, with a flat
+  bottom of 4,300-4,560 pcm from 134 to 167 days. Still over four times
+  the 1,000 pcm target, so the decision stands. The flooding worst
+  density was re-swept for burnt fuel (worst 11,140 +/- 85 pcm at 0.2
+  g/cm3), so the last sentence of the confidence item above no longer
+  applies. `BASELINE.md` v0.9.
+
 ## D016: Refuelling interval 300 full-power days, whole core; availability needs a second unit
 
 - **Date:** 6 Dec 2026

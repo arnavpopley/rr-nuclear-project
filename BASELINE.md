@@ -1,6 +1,7 @@
-# Core baseline v0.8 (6 Dec 2026)
+# Core baseline v0.9 (6 Dec 2026)
 
-Changes in v0.8: shutdown margins confirmed at the peak of excess
+Changes in v0.9: the tightest stuck-rod point is 167 days, not 200;
+worst margin 4,303 pcm, still passes; design unchanged. Changes in v0.8: shutdown margins confirmed at the peak of excess
 reactivity; end-of-life temperature coefficients and power shape;
 design unchanged. Changes in v0.7: core lifetime 335 full-power days; refuelling every
 300 full-power days; two units for 100% availability (D016). Changes in v0.6: k over the first 200 days and shutdown margins at 200
@@ -133,8 +134,8 @@ Statistical uncertainty is about 0.001 on each value.
 - Shutdown margins at the peak of excess reactivity (200 days), cold:
   rods in 28,946 +/- 116 pcm; flooded, worst water density 11,140 +/-
   85 pcm; central pair stuck 4,861 +/- 87 pcm. All pass. Worst
-  through life: flooding 3,887 pcm (fresh fuel), stuck rod 4,861 pcm
-  (200 days).
+  through life: flooding 3,887 pcm (fresh fuel), stuck rod 4,303 +/-
+  77 pcm (167 days, from a scan of 117-234 days).
 - End of life (334 days): temperature coefficient still negative
   everywhere, total -4.9 to -8.3 pcm/K (was -7.8 to -8.6 fresh).
   Inner columns at 1.13 times the mean (1.10 fresh), hottest block
