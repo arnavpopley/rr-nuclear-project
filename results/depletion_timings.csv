@@ -1,0 +1,4 @@
+case,command,transport_solves,particles_per_solve,batches_per_solve,wall_min,source
+Block no poison 0-60 MWd/kg,python depletion.py,41,5000,70,321.9,"Elapsed time printed by depletion.py, README depletion log"
+Block with poison 0-60 MWd/kg,python depletion.py --poison,41,5000,70,582.0,"Elapsed time printed by depletion.py, README depletion log"
+Block with poison 60-150 MWd/kg,python depletion.py --extend --poison,19,5000,70,108.1,"Elapsed time printed by depletion.py, README depletion log"

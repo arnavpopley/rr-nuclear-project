@@ -29,6 +29,40 @@ python -m pytest                     # countable facts and areas
 
 Each run writes its OpenMC files to its own folder under `runs/`.
 
+## Computational record
+
+What each study cost to run, so that any result can be repeated with a
+realistic time budget, and so the choice between explicit and
+homogenised models can be judged against its cost. All runs were on one
+laptop (Apple M5, 10 cores, 16 GB), one OpenMC job at a time.
+Regenerate the table with `python compute_record.py` (writes
+`results/compute_record.csv`).
+
+| Study | Transport solves | Neutron histories | Hours |
+|---|---|---|---|
+| Fuel block burn-up (depletion) | 101 | 35 million | 16.9 |
+| Shutdown and flooding cases | 116 | 290 million | 5.8 |
+| Temperature coefficients | 22 | 55 million | 4.1 |
+| Burnt-fuel full core (k over life) | 13 | 32 million | 3.4 |
+| Core reference runs | 6 | 15 million | 0.6 |
+| Power distribution | 2 | 5 million | 0.4 |
+| **Total** | **260** | **433 million** | **31.2** |
+
+- A transport solve is one OpenMC eigenvalue calculation. Histories
+  count every batch, inactive ones included.
+- The burn-up runs dominate the time: every step needs two full
+  transport solves of the explicit block (predictor and corrector), and
+  the poisoned block, with about 550 nuclides per burnt material, runs
+  about twice as slow per solve as the fresh one.
+- Homogenised runs (about 1 minute each for the core) were used to scan
+  designs and pick worst cases; every reported number was then rerun
+  with explicit TRISO (about 10-15 minutes each for the core). Of the
+  shutdown runs above, the homogenised scans are most of the count and
+  little of the time.
+- Not counted: the unit-cell, block and fuel-sweep runs of 2-4 Dec,
+  which predate the run log, and the decay-heat model (no OpenMC, about
+  6 minutes a run).
+
 ## Assumptions log
 
 Every number is defined in `params.py`. Record every change of

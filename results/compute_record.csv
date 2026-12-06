@@ -1,0 +1,7 @@
+study,runs,histories,hours
+Fuel block burn-up (depletion),101,35350000,16.9
+Shutdown and flooding cases,116,290000000,5.8
+Temperature coefficients,22,55000000,4.1
+Burnt-fuel full core (k over life),13,32500000,3.4
+Core reference runs,6,15000000,0.6
+Power distribution,2,5000000,0.4
