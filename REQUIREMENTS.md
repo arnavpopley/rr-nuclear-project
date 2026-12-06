@@ -9,9 +9,9 @@ met, in progress, not done.
 | ID | Requirement | Status | Evidence |
 |---|---|---|---|
 | C1 | Grid-independent data centre campus, commission date 2040 | in progress | Technology and fuel choices in `DECISIONS.md` |
-| C2 | Facility life 60 years | not done | Refuelling interval and core loads needed |
+| C2 | Facility life 60 years | in progress | Whole-core reload every 300 full-power days, 73 loads per unit over 60 years (D016). Graphite and vessel life not assessed |
 | C3 | Electrical demand 20 MWe | in progress | 50 MWt at an assumed 40% efficiency (teammate input) |
-| C4 | Facility capacity factor 100%, no planned outage accepted | not done | Refuelling strategy needed |
+| C4 | Facility capacity factor 100%, no planned outage accepted | in progress | Not met by one core (refuelling outage). Strategy: two units with staggered reloads (D016), depends on teammate input |
 | C5 | Manage a step of 10% of rated output (2 MWe) without breaching safe operational limits | not done | Needs temperature coefficient and kinetics |
 | C6 | Ramp at 2% of rated output per minute (0.4 MWe/min) without breaching safe operational limits | not done | Needs temperature coefficient and kinetics |
 | C7 | Load profile from literature, not flat, with maximum-rate steps and ramps up and down | not done | Unassigned in the team |
@@ -23,7 +23,7 @@ met, in progress, not done.
 | ID | Requirement | Status | Evidence |
 |---|---|---|---|
 | S1 | Core design: geometry, moderator and reflector selection, control and shut-down mechanisms | in progress | `core.py`, `accidents.py`; 19 HTTR-type control columns with reserve shutdown channels, burnable poison (D009-D013) |
-| S2 | Criticality and burn-up calculations, reporting the effective multiplication factor over life, not only at beginning of life | in progress | Core k over life from the full explicit core with burnt fuel, 0-200 days: 1.065, a minimum of 1.031 at 10 d, rising to 1.091 at 200 d (README depletion log, `results/depletion_core_with_poison_r5.csv`). Lifetime not yet reached; extension to 150 MWd/kg running |
+| S2 | Criticality and burn-up calculations, reporting the effective multiplication factor over life, not only at beginning of life | met | Full explicit core with burnt fuel at 11 points, 0-501 days: 1.065 fresh, minimum 1.031 at 10 d, peak 1.091 at 200 d, **k = 1 at 335 full-power days (100 MWd/kg)** (README depletion log, `results/depletion_core_with_poison_r5.csv`, `figures/depletion_r5.png`). Core-average burnt composition in every kernel (no spatial burn-up), isothermal 900 K |
 | S3 | k-effective below unity with the shut-down mechanism inserted during reactor core water ingress and flooding | met (BOL) | r5 explicit, worst water density 0.4 g/cm3, cold: k = 0.96259 +/- 0.00072. README shutdown log. At 200 d (burnt fuel, no xenon): 0.88987 +/- 0.00063, margin 12,376 +/- 80 pcm. Peak-excess point still to come |
 | S4 | k-effective below unity with the shut-down mechanism inserted during loss of coolant | met (BOL) | r5 explicit, helium removed, cold: k = 0.78926 +/- 0.00071. Not rerun at 200 d (equal to rods in cold within 1.5 sigma at BOL; rods in cold at 200 d is 0.77552 +/- 0.00070) |
 | S5 | Reactor remains subcritical with a partial shut-down mechanism failure (one absent rod) | met (BOL) | r5 explicit, highest-worth (central) pair out, cold: k = 0.94353 +/- 0.00075; rods only, reserve pellets not counted. At 200 d: 0.95364 +/- 0.00079, margin 4,861 +/- 87 pcm |

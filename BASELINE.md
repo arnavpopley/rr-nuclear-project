@@ -1,6 +1,7 @@
-# Core baseline v0.6 (6 Dec 2026)
+# Core baseline v0.7 (6 Dec 2026)
 
-Changes in v0.6: k over the first 200 days and shutdown margins at 200
+Changes in v0.7: core lifetime 335 full-power days; refuelling every
+300 full-power days; two units for 100% availability (D016). Changes in v0.6: k over the first 200 days and shutdown margins at 200
 days added; design unchanged. Changes in v0.5: power shape and decay heat added. Changes in v0.4 (from v0.3): TRISO packing 8% (was 10%), set by partial flooding
 (DECISIONS.md D013). Uranium inventory, particle count and burn-up rate
 are updated. Neutronics results below are all for this design (model
@@ -98,8 +99,8 @@ Statistical uncertainty is about 0.001 on each value.
   block power, and pressure are above. I need the cycle efficiency and
   the helium inlet and outlet temperatures back from you. Efficiency
   sets the thermal power, so it changes every number on this page.
-  For waste, 167 kg of uranium per core load and the burn-up rate
-  give the spent fuel per refuelling.
+  For waste, 167 kg of uranium per core load, reloaded every 300
+  full-power days (73 loads per unit over 60 years).
 - **Alan (transport, thermal storage):** envelope, mass, and block mass
   are above. The 3.40 m graphite diameter is before the vessel and
   shielding, so check it against road and rail limits early. Thermal
@@ -116,17 +117,24 @@ Statistical uncertainty is about 0.001 on each value.
   Uses placeholder helium temperatures (Nathan).
 
 - Through life (full core, burnt fuel): k starts at 1.065, dips to
-  1.031 at 10 days as xenon builds, then rises to 1.091 at 200 days as
-  the burnable poison burns out. The core has not run out of
-  reactivity by 200 full-power days (60 GWd/tU).
+  1.031 at 10 days as xenon builds, rises to 1.091 at 200 days as the
+  burnable poison burns out, and reaches 1 at **335 full-power days
+  (100 GWd/tU)**.
+- **Refuelling: whole core every 300 full-power days** (90 GWd/tU),
+  keeping about 10% in hand. 73 core loads per unit over 60 years,
+  about 12 t of uranium per unit.
+- **Availability:** one core must stop to refuel, so 100% capacity
+  factor needs two units refuelled at different times (D016). This
+  changes the unit count for transport, siting and waste. Team call
+  on 2 x 20 MWe or 2 x 10 MWe plus storage.
 - Shutdown margins at 200 days, cold: rods in 28,946 +/- 116 pcm;
   flooded 12,376 +/- 80 pcm; central pair stuck 4,861 +/- 87 pcm. All
   pass.
 
 ## Not available yet, in the order it will arrive
 
-1. Core lifetime and refuelling interval: longer than 200 days. The
-   burn-up run is being extended to 150 GWd/tU to find it. The fuel's
-   qualified burn-up limit (Helena) may end the cycle before
-   reactivity does.
-2. Shutdown margins at the point of highest excess reactivity
+1. Shutdown margins confirmed at the exact peak of excess reactivity
+   (running)
+2. Temperature coefficients and power shape at end of life (running)
+3. Helena: the fuel's qualified burn-up limit, which may shorten the
+   300-day interval

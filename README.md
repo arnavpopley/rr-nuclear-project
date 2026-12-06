@@ -216,6 +216,9 @@ B4C particle given the block-average burnt composition.
 | 2026-12-05 | Block, with poison (r5), 0-60 MWd/kg | `python depletion.py --poison` | k-inf 1.33900 fresh, minimum 1.29395 at 3 MWd/kg (10 d), then **rising** to 1.39670 +/- 0.0015 at 60 MWd/kg | 582 min. The poison loses worth faster than the fuel loses reactivity. At 60 MWd/kg the gap to the no-poison run is still about 8,000 pcm in k-inf (1.478 against 1.397), so poison is left |
 | 2026-12-05 | Full core, no poison, fresh | `core_keff.csv` row "rods out (BURNABLE_POISON=False)" | 1.35622 +/- 0.00068 | Fresh poison worth in the core about 20,300 pcm |
 | 2026-12-06 | Full core over life, with poison (r5) | `python depletion.py --core-series --poison --steps 0 2 5 8 12 16 20` | see table below | About 15 min per run (550 nuclides per burnt material). All run checks pass |
+| 2026-12-06 | Block, with poison, extended 60-150 MWd/kg | `python depletion.py --extend --poison` | k-inf peaks at 1.3967 (60 MWd/kg) and 1.3950 (70), then falls to 1.06945 +/- 0.0016 at 150 MWd/kg | 108 min, restart from step 20 (first value reproduces 1.39670 exactly) |
+| 2026-12-06 | Full core, extended steps | `python depletion.py --core-series --poison --steps 22 24 26 29` | see table below | All run checks pass |
+| 2026-12-06 | **Lifetime (r5)** | `python depletion.py --summary` | **k_core reaches 1 at 335.1 full-power days (100.3 MWd/kg)**, statistical 3-sigma range 333.1 to 336.7 d | Interpolated between steps 24 (1.00111 +/- 0.00072, 334.2 d) and 26. The ratio estimate gives 398.6 d: 19% long |
 
 | Step | Days | Burn-up (MWd/kg) | Block k-inf | Core k, direct | Core k, ratio estimate | Direct minus ratio (pcm) |
 |---|---|---|---|---|---|---|
@@ -226,6 +229,10 @@ B4C particle given the block-average burnt composition.
 | 12 | 66.8 | 20 | 1.32909 | 1.05387 +/- 0.00066 | 1.05607 | -208 |
 | 16 | 133.7 | 40 | 1.37139 | 1.08048 +/- 0.00070 | 1.08968 | -844 |
 | 20 | 200.5 | 60 | 1.39670 | 1.09101 +/- 0.00066 | 1.10979 | -1,692 |
+| 22 | 267.4 | 80 | 1.38412 | 1.06198 +/- 0.00073 | 1.09979 | -3,438 |
+| 24 | 334.2 | 100 | 1.33374 | 1.00111 +/- 0.00072 | 1.05976 | -5,534 |
+| 26 | 401.1 | 120 | 1.25519 | 0.91385 +/- 0.00067 | 0.99735 | -8,372 |
+| 29 | 501.4 | 150 | 1.06945 | 0.72416 +/- 0.00060 | 0.84977 | -14,782 |
 
 (Direct minus ratio in pcm is (k_direct - k_ratio)/k_ratio, rounded;
 the ratio estimate carries the block's 0.0015-0.002 sigma.)
@@ -233,14 +240,22 @@ the ratio estimate carries the block's 0.0015-0.002 sigma.)
 - Step 0 with the burnt-fuel route gives 1.06515 +/- 0.00074 against the
   fresh-fuel core's 1.06394 +/- 0.00072: 1.2 sigma apart, so swapping in
   the depleted compositions works.
-- The core does **not** run out of reactivity by 60 MWd/kg: k is
-  1.091 at 200 days and still rising. Lifetime is beyond the main run;
-  `python depletion.py --extend --poison` continues it to 150 MWd/kg.
-- The ratio estimate drifts from slightly low early to 1,690 pcm high at
-  200 days. Measured fact: the core gains less from poison burnout than
-  the block does. A likely reason, not tested: the infinite block has
-  no leakage, and leakage grows as the spectrum hardens with less B-10.
+- The core runs out of reactivity at **335 full-power days, 100
+  MWd/kg** (about 10.5% FIMA, taking 948 MWd/kgU per 100% FIMA). The
+  highest core k run so far is at 200 days (step 20), 1.09101; steps
+  18 and 21 are queued to bracket the peak.
+- The 3-sigma range of 333-337 d is statistical only. Larger, not
+  quantified: every kernel carries the core-average composition (the
+  inner ring really burns about 10% faster than average, the outer ring
+  5% slower), the core is isothermal at 900 K, and rods are fully out.
+- The ratio estimate drifts from slightly low early to 14,800 pcm high
+  at 150 MWd/kg, and would have put the lifetime at 399 d. Measured
+  fact: core k falls faster than block k-inf. A likely reason, not
+  tested: losses outside the fuel (leakage, absorption in reflector and
+  control column graphite) stay roughly fixed while absorption in the
+  fuel falls as B-10 and U-235 burn out, so they become a larger share.
   Lesson: use the direct series for the lifetime.
+- Figure: `figures/depletion_r5.png`.
 
 Poison redesign scoping (homogenised fuel, explicit B4C particles,
 fresh block, `python depletion.py --poison --homogenised --bol --set
@@ -310,7 +325,7 @@ depletion of the redesign was stopped (see lessons log).
 | 2026-12-05 | The entropy level test flagged two of the twelve explicit feedback runs, both in the hot-fuel series. Each time the high window is the last inactive one, and the active windows are flat | Kept both after inspecting the windows (the k by generation test passed). Lesson: with ten 25-batch windows the 3-sigma entropy test fires on ordinary scatter often enough that every flag needs a look, not an automatic rerun |
 | 2026-12-05 | The depletion scope run took 13.3 min for one CECM step (three transport solves, about 4.4 min each). The planned 30 steps to 120 MWd/kg would have taken about 4.5 h per case, over the 4 h limit | Cut the burn-up range to 60 MWd/kg in 20 steps (D014), about 3 h per case. At 299 W/gU that is still 200 days, well past where the r5 core is expected to run out |
 | 2026-12-06 | D014 expected the r5 core to run out well before 60 MWd/kg, from the no-poison k-inf. With poison, the core k rises from day 10 and is still 1.091 at 200 days | The direct core series. Extended the run by restart (`--extend`) instead of rerunning from zero, as D014 allowed |
-| 2026-12-06 | The block-to-core ratio estimate was 1,690 pcm optimistic at 200 days against the direct core runs. Lifetime from the ratio would have been overstated | Running the direct core series alongside the cheap estimate. Lifetime is now taken from the direct series only |
+| 2026-12-06 | The block-to-core ratio estimate was 1,690 pcm optimistic at 200 days against the direct core runs, and 14,800 pcm at 150 MWd/kg. Lifetime from the ratio would have been 399 d instead of 335 d | Running the direct core series alongside the cheap estimate. Lifetime is now taken from the direct series only |
 | 2026-12-06 | The first draft of the direct-minus-ratio column was worked out by hand and was wrong by up to 140 pcm | Recomputed in Python before commit. Derived numbers in the logs are computed, not done by hand |
 | 2026-12-06 | A queued scoping job (poison redesign) started on its own when the previous queue ended, so two OpenMC jobs ran together for about 5 minutes, against the one-job rule | Process list check. Stopped the redesign queue, which D015 had made unnecessary. Results are unaffected (fixed seeds, separate folders); only speed suffers. Queues now get checked for pending waits before a new job is launched |
 | 2026-12-06 | An OpenMC depletion restart writes a new results file whose slots before the restart point are empty (time and k zero), not a copy of the history. Reading only that file would have put the extension's early steps at day 0 | Checked the first restart output by hand before any summary ran. `depletion.load` now joins the main file and the extension; `results_file(poison, step)` picks the file that holds a step |

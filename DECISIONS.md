@@ -488,3 +488,55 @@ Entry format:
   shutdown cases are checked at the burnt state. A flatter curve would
   need slower-burning poison; it is the known next step if margins fall.
 
+## D016: Refuelling interval 300 full-power days, whole core; availability needs a second unit
+
+- **Date:** 6 Dec 2026
+- **Decision:** Plan a whole-core reload every 300 full-power days
+  (about 90 MWd/kgU). Meet the 100% capacity factor at plant level with
+  two reactor units, refuelled at different times, rather than by the
+  core alone. Provisional and **depends on teammate input** (thermal
+  storage, Alan; plant layout and cost, team).
+- **Requirement:** C4 (100% capacity factor, no planned outage), C2
+  (60-year life), S2.
+- **Options considered:**
+  1. Leave as is (one reactor, whole-core reload): every reload is a
+     planned outage, so C4 fails.
+  2. A longer-life core: needs more uranium per block, and the packing
+     is capped at 8% by partial flooding (D013), so the lifetime cannot
+     be stretched much without failing S3. Reduces the number of
+     outages but never removes them.
+  3. Online refuelling: not available to a prismatic block core (C9
+     fixes prismatic); a pebble bed would refuel online but breaks C9.
+  4. Thermal storage carries the load through the outage: the outage
+     length is not established in this repo (no source opened), and
+     any refuelling outage of days or weeks at 20 MWe means very large
+     storage. Kept as a partner to option 5, for short gaps.
+  5. Two units with staggered reloads (chosen): the plant keeps
+     producing while one unit refuels.
+- **Evidence:** Lifetime 335.1 full-power days (100 MWd/kg), from the
+  direct full-core series (README depletion log). Statistical 3-sigma
+  range 333-337 d. The modelling simplifications (core-average burnt
+  composition, isothermal 900 K, rods out) are not quantified and could
+  move the lifetime by more than that. A published refuelling outage
+  length was searched for but not obtained (the IAEA ARIS document
+  returned 404), so no outage length is assumed.
+- **Why:** 300 days keeps about 10% in hand against the unquantified
+  modelling error. The availability choice follows from C4 alone: a
+  single core that must stop to refuel cannot give 100%.
+- **Effect:** `BASELINE.md` v0.7 gives the interval. Over 60 years at
+  full power, that is 73 core loads per unit (167 kg U each, about
+  12 t U per unit), which Nathan needs for waste. Two units double the
+  core count for Alan (transport) and Aarna (siting). Whether each unit
+  is 20 MWe (full redundancy) or 10 MWe (each smaller, with storage to
+  cover) is a team decision; the core design here is for 50 MWt.
+- **Confidence and what would change it:** Medium. A fuel burn-up limit
+  below 90 MWd/kg (Helena) would shorten the interval. A refuelling
+  outage short enough for thermal storage to cover would allow one
+  unit.
+- **Likely question, and the answer:** "Why not just build a bigger
+  core that lasts longer?" The packing that would add lifetime makes a
+  partially flooded core go critical with rods in (D013); a bigger core
+  of the same packing changes leakage and needs the full safety set
+  rerun. Neither removes the outage, so C4 needs a second unit either
+  way.
+
