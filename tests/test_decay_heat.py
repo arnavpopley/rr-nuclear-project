@@ -72,3 +72,16 @@ def test_reference_energy_balance():
     out = dh.solve(case)
     assert abs(out["energy_error"]) < 1e-6
     assert np.all(np.diff(out["t_h"]) > 0)
+
+
+def test_ring_power_mean_is_one():
+    """Measured ring powers average to 1 over the fuel volume, so the
+    split fuel zone keeps the total decay power."""
+    import core
+    import params as p
+
+    sites = core.column_sites("fuel")
+    n1 = sum(1 for ring, _ in sites if ring == 1)
+    n2 = len(sites) - n1
+    mean = (n1 * p.RING_POWER[0] + n2 * p.RING_POWER[1]) / (n1 + n2)
+    assert abs(mean - 1.0) < 1e-3

@@ -1,6 +1,6 @@
-# Core baseline v0.4 (5 Dec 2026)
+# Core baseline v0.5 (6 Dec 2026)
 
-Changes from v0.3: TRISO packing 8% (was 10%), set by partial flooding
+Changes in v0.5: power shape and decay heat added. Changes in v0.4 (from v0.3): TRISO packing 8% (was 10%), set by partial flooding
 (DECISIONS.md D013). Uranium inventory, particle count and burn-up rate
 are updated. Neutronics results below are all for this design (model
 r5), explicit TRISO.
@@ -106,13 +106,17 @@ Statistical uncertainty is about 0.001 on each value.
 - **Aarna (siting):** envelope, mass, thermal power, and the uranium
   inventory are above.
 
+- Power shape (fresh fuel): axial peak 1.22 at the mid-plane; inner
+  ring of fuel columns 1.10 times the mean, outer ring 0.95; hottest
+  block 1.34 times the mean block (556 kW mean, so about 750 kW).
+- Passive decay heat (depressurised loss of cooling, no power, no
+  operator): peak fuel 1,279 C at 8 h against a 1,600 C limit. The
+  limit is reached at about 75 MWt, so there is headroom on power.
+  Uses placeholder helium temperatures (Nathan).
+
 ## Not available yet, in the order it will arrive
 
-1. Core lifetime and refuelling interval (burn-up runs going now)
-2. Burnable poison loading through life
-3. Power distribution across the core
-4. Passive decay heat removal, rerun for this design (the earlier
-   design passed: peak fuel 1,313 C against a 1,600 C limit)
-
-Item 1 is what the load-following and dispatch work needs. With only
-6,000 pcm of excess reactivity, expect short cycles.
+1. Core lifetime and refuelling interval: the burn-up runs show the
+   burnable poison burns out too slowly, so the poison design is
+   being revisited. Expect the cycle length to change.
+2. Shutdown margins through life

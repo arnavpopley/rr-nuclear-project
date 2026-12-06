@@ -178,12 +178,33 @@ Table: `results/feedback_coefficients.csv`; figure:
   comes from one high window just before the active batches start.
   Kept; see the lessons log.
 
+## Power distribution results log (`power.py`)
+
+| Date | Case | Command | Result | Notes |
+|---|---|---|---|---|
+| 2026-12-06 | r5, fresh fuel, hot, rods out, explicit TRISO | `python power.py` | Axial peak **1.215 +/- 0.005** (8 cm bins, at the mid-plane); column peak **1.108** (ring 1), lowest 0.920 (ring 2 corner); block peak **1.343** (ring 1, middle layer) | k = 1.06394 +/- 0.00072, identical to the rods-out hot run with the same seed, as it should be: tallies do not change the random walk. 9 min. Power outside fuel columns 3.5e-7 of the total. Ring 1 averages 1.103, ring 2 0.949. Ring 2 splits in two: columns facing a corner of the control ring (three control neighbours) run at 0.92-0.94, the others at 0.96-0.97 |
+
+- The six ring-1 columns should be equal by symmetry; they spread over
+  1.097-1.108, about 8 times the quoted tally sigma of 0.0014. Tally
+  sigmas in eigenvalue Monte Carlo ignore batch-to-batch correlation,
+  so they understate the true error. The spread between symmetric
+  columns, about +/- 0.005, is the realistic uncertainty on a column
+  value.
+- The flagged run check is the same entropy flag as the rods-out hot
+  run (same model and seed), inspected and kept there.
+- Fresh fuel only. Burnout of the poison will change the shape; the
+  burnt-fuel power run is planned.
+- Table: `results/power_columns_fresh_r5.csv` (column and block
+  powers), `results/power_axial_fresh_r5.csv`; figure
+  `figures/power_fresh_r5.png`.
+
 ## Decay heat results log (`decay_heat.py`, no OpenMC)
 
 | Date | Case | Command | Result | Notes |
 |---|---|---|---|---|
-| 2026-12-04 | DLOFC, reference and six one-at-a-time sensitivities, r3 core | `python decay_heat.py` | Peak fuel 1,313 C at 8.8 h; vessel 394 C. **Passes** the 1,600 C limit | Sensitivities: unirradiated graphite 1,088 C; 8e25 n/m2 1,335 C; no margin 1,254 C; Way-Wigner 1,256 C; axial peaking 1.6 1,411 C; initial fuel 1,100 C 1,468 C. Power that just reaches 1,600 C: 69.7 MWt (8.70 W/cm3). Energy balance error below 1e-12. 7.9 min. Axial peaking 1.4 and helium temperatures are placeholders |
+| 2026-12-04 | *Superseded by the r5 row below.* DLOFC, reference and six one-at-a-time sensitivities, r3 core | `python decay_heat.py` | Peak fuel 1,313 C at 8.8 h; vessel 394 C. **Passes** the 1,600 C limit | Sensitivities: unirradiated graphite 1,088 C; 8e25 n/m2 1,335 C; no margin 1,254 C; Way-Wigner 1,256 C; axial peaking 1.6 1,411 C; initial fuel 1,100 C 1,468 C. Power that just reaches 1,600 C: 69.7 MWt (8.70 W/cm3). Energy balance error below 1e-12. 7.9 min. Axial peaking 1.4 and helium temperatures are placeholders |
 | 2026-12-04 | MHTGR-350 check | `python decay_heat.py --mhtgr` | 1,453 C at 90 h (peaking 1.0); 1,879 C at 105 h (1.4) | Published about 1,370 C at 55 h ([K89]); the model reads high, as expected without axial conduction |
+| 2026-12-06 | DLOFC, r5 core, measured power shape | `python decay_heat.py` | Peak fuel **1,279 C at 8.1 h**; vessel 383 C. **Passes** the 1,600 C limit | Axial peaking 1.22 and ring powers 1.103 / 0.949 from `power.py` (was a uniform annulus at a placeholder 1.4). Sensitivities: unirradiated graphite 1,074 C; 8e25 n/m2 1,299 C; no margin 1,225 C; Way-Wigner 1,223 C; axial peaking 1.6 1,476 C; initial fuel 1,100 C 1,436 C. Power that just reaches 1,600 C: 74.6 MWt (9.31 W/cm3). Energy error below 1e-12. 6.4 min. The change from the r3 row mixes three changes (fuel loading, axial peaking, radial split), so it is not attributed to any one. Still placeholders: initial fuel temperature 900 C, helium temperatures, operating time |
 
 ## Lessons log
 

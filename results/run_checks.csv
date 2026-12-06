@@ -121,3 +121,5 @@ runs/core_UCO_15.5_homogenised_r2_MATRIX_DENSITY1.74/statepoint.250.h5,10000,250
 /Users/arnavpopley/rr-nuclear-project/runs/feedback_expanded_1200_explicit_r5/statepoint.250.h5,10000,250,100,1,377.2,1.04831,0.00077,0.64,0.13744,8.7151,8.7113,8.7107,0.13,1.09,True
 /Users/arnavpopley/rr-nuclear-project/runs/feedback_expanded_1500_explicit_r5/statepoint.250.h5,10000,250,100,1,398.4,1.03265,0.00079,0.39,0.14563,8.7118,8.7128,8.7083,0.98,0.16,True
 /Users/arnavpopley/rr-nuclear-project/runs/feedback_packing_900_explicit_r5/statepoint.250.h5,10000,250,100,1,352.8,1.06384,0.00072,0.6,0.12702,8.7208,8.72,8.7177,1.02,1.67,True
+/Users/arnavpopley/rr-nuclear-project/runs/power_fresh_r5/statepoint.250.h5,10000,250,100,1,473.5,1.06394,0.00072,1.62,0.12648,8.7274,8.7098,8.7158,3.21,2.97,False
+/Users/arnavpopley/rr-nuclear-project/runs/depletion_core_poison_step0_r5/statepoint.250.h5,10000,250,100,1,436.8,1.06515,0.00074,0.48,0.12631,8.7183,8.7194,8.7141,1.27,0.68,True

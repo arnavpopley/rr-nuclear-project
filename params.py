@@ -258,9 +258,14 @@ BARREL_CP = 500.0  # J/kg/K, PLACEHOLDER
 HELIUM_INLET_C = 259.0
 HELIUM_OUTLET_C = 687.0
 INITIAL_FUEL_ZONE_C = 900.0  # PLACEHOLDER, peak-plane fuel zone
-# Axial peak-to-average power. PLACEHOLDER until the power
-# distribution (task 7) is run.
-AXIAL_PEAKING = 1.4
+# Axial peak-to-average power: 1.215 +/- 0.005 measured by `python
+# power.py` (r5, fresh fuel, hot, rods out; 8 cm bins,
+# results/power_axial_fresh_r5.csv), rounded up. Was a 1.4 PLACEHOLDER.
+AXIAL_PEAKING = 1.22
+# Column power over the core mean, ring 1 and ring 2 of fuel columns,
+# from the same run (results/power_columns_fresh_r5.csv; mean of the
+# six and twelve columns). The volume-weighted mean is 1.
+RING_POWER = (1.1027, 0.9487)
 # Full-power operation before shutdown, years: used only by the
 # Way-Wigner sensitivity case. PLACEHOLDER until the depletion study
 # sets the refuelling interval.

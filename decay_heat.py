@@ -133,7 +133,7 @@ class Zone:
     r_out: float
     conductivity: object
     rho_cp: object
-    heated: bool = False
+    heated: float = 0.0  # power density over the fuel mean; 0 = none
     initial_k: float = 600.0
 
 
@@ -161,7 +161,7 @@ def hexagon_equivalent_radius(n_columns):
 
 
 def graphite_zone(name, r_in, r_out, conductivity, density, initial_k,
-                  heated=False):
+                  heated=0.0):
     """Return a graphite zone with rho*cp from [N] Table AIV.3."""
     return Zone(name, r_in, r_out, conductivity,
                 lambda t: density * graphite_cp(t), heated, initial_k)
@@ -197,6 +197,8 @@ def our_core(name="reference", fluence=p.GRAPHITE_FLUENCE,
     counts = core.count_columns()
     r_centre = hexagon_equivalent_radius(1)
     r_fuel = hexagon_equivalent_radius(1 + counts["fuel"])
+    ring1 = sum(1 for ring, _ in core.column_sites("fuel") if ring == 1)
+    r_ring1 = hexagon_equivalent_radius(1 + ring1)
     r_repl = hexagon_equivalent_radius(sum(counts.values()))
     r_perm = p.CORE_OUTER_RADIUS / 100
 
@@ -217,9 +219,14 @@ def our_core(name="reference", fluence=p.GRAPHITE_FLUENCE,
     zones = [
         graphite_zone("control column", 0.0, r_centre, h451(control_factor),
                       density * (1 - hole_fraction), fuel_k),
-        graphite_zone("fuel", r_centre, r_fuel,
+        # Ring 1 and ring 2 of fuel columns, each at its measured
+        # power (power.py); the fuel volume-weighted mean is 1.
+        graphite_zone("fuel ring 1", r_centre, r_ring1,
                       h451(p.BLOCK_CONDUCTIVITY_FACTOR), fuel_density,
-                      fuel_k, heated=True),
+                      fuel_k, heated=p.RING_POWER[0]),
+        graphite_zone("fuel ring 2", r_ring1, r_fuel,
+                      h451(p.BLOCK_CONDUCTIVITY_FACTOR), fuel_density,
+                      fuel_k, heated=p.RING_POWER[1]),
         graphite_zone("replaceable reflector", r_fuel, r_repl, h451(1.0),
                       density, 0.5 * (fuel_k + inlet)),
         graphite_zone("permanent reflector", r_repl, r_perm,
@@ -314,11 +321,12 @@ def solve(case, fixed_rccs_surface=None):
     n = len(owner)
     r_c = 0.5 * (r_lo + r_hi)
     vol = math.pi * (r_hi ** 2 - r_lo ** 2)
-    heated = np.array([zones[i].heated for i in owner])
+    factor = np.array([float(zones[i].heated) for i in owner])
+    heated = factor > 0
     vessel = owner == len(zones) - 1
     temps = np.array([zones[i].initial_k for i in owner], dtype=float)
     q_peak = case.power_w * case.axial_peaking / case.heated_volume_m3
-    q_vol = np.where(heated, q_peak, 0.0)
+    q_vol = q_peak * factor
 
     def conductances(t):
         k = np.array([zones[i].conductivity(t[j])
