@@ -303,6 +303,13 @@ DEPLETION_CHAIN = "data/chain/chain_endfb80_thermal.xml"
 # Arnav approved runs past the 4 h limit on 5 Dec.
 DEPLETION_STEPS_MWD_KG = (0.1, 0.4, 0.5, 1.0, 1.0, 2.0, 2.0, 3.0) + (
     2.5,) * 4 + (5.0,) * 8
+# Extension past 60 MWd/kg (depletion.py --extend): the r5 core is
+# still at k 1.091 at 60 MWd/kg, so the lifetime lies beyond the main
+# run. 9 steps of 10 MWd/kg to 150 MWd/kg (about 16% FIMA at 19.75 wt%,
+# taking 1 FIMA as about 950 MWd/kgU: 200 MeV per fission), enough to
+# bracket where k_core reaches 1. Whether the fuel may go that far is a
+# fuel-qualification limit (Helena's), not settled here.
+DEPLETION_EXTEND_MWD_KG = (10.0,) * 9
 # Power distribution tallies (power.py). Radial pixels of 1 cm, about
 # 1/36 of a column width, so a pixel straddling two columns moves very
 # little power; one axial layer per fuel block for the block map, and

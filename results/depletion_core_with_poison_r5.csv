@@ -1,2 +1,8 @@
 step,days,burnup_mwd_kg,k_block,k_eff,sigma,checks_pass,run_dir
 0,0.00,0.000,1.33900,1.06515,0.00074,True,runs/depletion_core_poison_step0_r5
+2,1.67,0.500,1.29785,1.03505,0.00067,True,runs/depletion_core_poison_step2_r5
+5,10.03,3.000,1.29395,1.03064,0.00077,True,runs/depletion_core_poison_step5_r5
+8,33.42,10.000,1.30865,1.03965,0.00073,True,runs/depletion_core_poison_step8_r5
+12,66.85,20.000,1.32909,1.05387,0.00066,True,runs/depletion_core_poison_step12_r5
+16,133.70,40.000,1.37139,1.08048,0.00070,True,runs/depletion_core_poison_step16_r5
+20,200.55,60.000,1.39670,1.09101,0.00066,True,runs/depletion_core_poison_step20_r5

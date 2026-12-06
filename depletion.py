@@ -21,6 +21,7 @@ Usage:
     python depletion.py --scope           # time one step, then stop
     python depletion.py                   # full burn-up, no poison
     python depletion.py --poison          # full burn-up, with poison
+    python depletion.py --extend --poison # continue past 60 MWd/kg
     python depletion.py --core-series --poison   # full core each step
     python depletion.py --summary         # tables, lifetime, figure
 """
@@ -87,6 +88,19 @@ def run_dir(poison):
     return RUN_ROOT / f"depletion_{tag}_{p.MODEL_REVISION}{VARIANT}"
 
 
+def results_file(poison):
+    """Return the results file holding the longest burn-up history.
+
+    An extension run (`--extend`) restarts from the end of the main run
+    and writes the whole history, earlier steps included, to its own
+    file; use it when it exists.
+    """
+    extended = run_dir(poison) / "extend" / "depletion_results.h5"
+    if extended.exists():
+        return extended
+    return run_dir(poison) / "depletion_results.h5"
+
+
 def bol(poison=False, homogenised=False):
     """Run the fresh depletion block once; return (k, sigma)."""
     model = build_block_model(poison, homogenised)
@@ -119,10 +133,36 @@ def run(poison=False, scope=False, homogenised=False):
     return time.time() - start
 
 
+def extend(poison=True):
+    """Continue a finished depletion run by DEPLETION_EXTEND_MWD_KG.
+
+    Restarts from the last step of the main run (same model, chain,
+    power and settings) and returns elapsed s.
+    """
+    model = build_block_model(poison)
+    previous = openmc.deplete.Results(run_dir(poison)
+                                      / "depletion_results.h5")
+    folder = run_dir(poison) / "extend"
+    os.makedirs(folder, exist_ok=True)
+    start = time.time()
+    cwd = os.getcwd()
+    chain = os.path.abspath(p.DEPLETION_CHAIN)
+    os.chdir(folder)
+    try:
+        operator = openmc.deplete.CoupledOperator(
+            model, chain, prev_results=previous)
+        integrator = openmc.deplete.CECMIntegrator(
+            operator, p.DEPLETION_EXTEND_MWD_KG,
+            power_density=specific_power(), timestep_units="MWd/kg")
+        integrator.integrate()
+    finally:
+        os.chdir(cwd)
+    return time.time() - start
+
+
 def load(poison=False):
     """Return time (d), burn-up (MWd/kg), k and sigma for a run."""
-    results = openmc.deplete.Results(run_dir(poison)
-                                     / "depletion_results.h5")
+    results = openmc.deplete.Results(results_file(poison))
     days, keff = results.get_keff(time_units="d")
     burnup = days * specific_power() / 1e3  # W/g x d = kWd/kg -> MWd/kg
     return days, burnup, keff[:, 0], keff[:, 1]
@@ -179,7 +219,7 @@ def summarise(cases=(False, True)):
 
     fig, ax = plt.subplots(figsize=(7, 4))
     for poison in cases:
-        if not (run_dir(poison) / "depletion_results.h5").exists():
+        if not results_file(poison).exists():
             continue
         tag = "with poison" if poison else "no poison"
         days, burnup, k, s = load(poison)
@@ -294,6 +334,8 @@ def main():
     parser.add_argument("--scope", action="store_true")
     parser.add_argument("--poison", action="store_true")
     parser.add_argument("--summary", action="store_true")
+    parser.add_argument("--extend", action="store_true",
+                        help="continue a finished run to higher burn-up")
     parser.add_argument("--core-series", action="store_true")
     parser.add_argument("--steps", nargs="*", type=int, default=None)
     parser.add_argument("--bol", action="store_true",
@@ -313,6 +355,9 @@ def main():
         summarise()
     elif args.core_series:
         core_series(args.poison, args.steps)
+    elif args.extend:
+        elapsed = extend(args.poison)
+        print(f"Elapsed {elapsed / 60:.1f} min")
     elif args.bol:
         k, s = bol(args.poison, args.homogenised)
         print(f"Fresh block{VARIANT}: k_inf = {k:.5f} +/- {s:.5f}")
