@@ -61,6 +61,13 @@ def test_particles_per_block():
     assert hand == pytest.approx(4.955e6, rel=1e-3)
 
 
+def test_power_per_particle():
+    # 50 MWt over 90 blocks of 4.955 million particles each.
+    hand = 50.0e6 / (90 * 4.955e6)
+    assert inventory.power_per_particle() == pytest.approx(hand, rel=1e-3)
+    assert hand == pytest.approx(0.112, rel=5e-3)
+
+
 def test_uranium_per_block():
     # Kernel volume 4.955e6 x 4.0194e-5 cm3 at 10.5 g/cm3; U is about
     # 88.8% of UC0.5O1.5 by mass.

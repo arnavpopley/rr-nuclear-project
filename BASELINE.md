@@ -1,8 +1,13 @@
-# Core baseline v1.0 (6 Dec 2026)
+# Core baseline v1.1 (6 Dec 2026)
 
 Core neutronics and passive safety numbers for the team. Everything
 here comes from a run or a calculation in this repo; the evidence for
 each line is in `REQUIREMENTS.md`, `DECISIONS.md` and the README logs.
+
+## What changed in v1.1
+
+Two numbers added for the fuel owner: power per TRISO particle and the
+burn-up of the hottest block. No existing number changed.
 
 ## What changed in v1.0
 
@@ -61,6 +66,8 @@ design itself is unchanged. Three numbers moved:
 | Core mass (graphite and fuel only) | About 85 t (82 t graphite, 2.9 t fuel compacts) |
 | One fuel block | About 127 kg |
 | Hottest fuel block | About 750 kW fresh, 765 kW at end of life (mean 556 kW) |
+| Power per TRISO particle | About 112 mW on average; about 150 mW in the hottest block (155 mW at end of life) |
+| Burn-up of the hottest block | Up to about 120 GWd/tU at the 300-day reload, if that block kept its 1.34 share of power all cycle. An upper estimate: burn-up is not tracked block by block |
 
 The envelope and mass cover the graphite core only. There is no vessel,
 core barrel, or shielding in them yet. The uranium per block assumes
@@ -125,11 +132,18 @@ temperatures (Nathan).
 
 ## What each of you can use, and what is needed back
 
-- **Helena (fuel):** UCO TRISO, 19.75 wt%, 8% packing; discharge at 90
-  GWd/tU (core runs out at 100); peak fuel 1,339 C in the decay heat
-  case. Needed back: the qualified burn-up limit (below 90 GWd/tU the
-  300-day interval shortens in proportion) and whether HALEU supply is
-  credible for 2040.
+- **Helena (fuel):** UCO TRISO, 19.75 wt%, 8% packing; 300 full-power
+  days in the core; discharge at 90 GWd/tU on average (the core runs
+  out at 100), up to about 120 in the hottest block; about 112 mW per
+  particle on average and 150 mW in the hottest block, roughly four
+  times what the same block would give at the reference 35% packing,
+  because fewer particles share the power; peak fuel 1,339 C in the
+  decay heat case. Needed back: the kernel choice (UCO is a working
+  case; enrichment and packing are fixed by the flooding case), the
+  qualified limits on burn-up, particle power and fuel temperature in
+  normal operation and in accidents (below 90 GWd/tU the 300-day
+  interval shortens in proportion), whether compacts at 8% packing
+  have been made, and whether HALEU supply is credible for 2040.
 - **Nathan (power conversion, waste):** 50 MWt, flow area, channel
   count, block powers and 7 MPa are above. Needed back: cycle
   efficiency (it sets the thermal power, so it changes every working

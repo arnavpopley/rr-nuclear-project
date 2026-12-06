@@ -5,7 +5,7 @@ Competition: a 20 MWe prismatic HTGR for a data centre (Option 1).
 
 ## Key results at a glance
 
-Design r5, as of `BASELINE.md` v1.0 (6 Dec 2026). `BASELINE.md` is the
+Design r5, as of `BASELINE.md` v1.1 (6 Dec 2026). `BASELINE.md` is the
 maintained copy of these numbers; this table says where each one is
 written and backed.
 
@@ -20,6 +20,7 @@ written and backed.
 | Fuel over 60 years | 73 core loads, about 12 t of uranium, for the plant in total | D016 and its final audit amendment |
 | **Maximum fuel temperature, accident** | **1,339 C** at 10.5 h in a depressurised loss of cooling, against a 1,600 C limit | [Decay heat log](#decay-heat-results-log-decay_heatpy-no-openmc); `results/decay_heat_summary.csv` |
 | Maximum fuel temperature, normal operation | Not calculated yet (needs the helium temperatures). Placeholders: 900 C in the fuel zone at the hottest plane as the start of the accident case; 900 K everywhere in the neutronics | `params.py` (`INITIAL_FUEL_ZONE_C`, `FUEL_TEMPERATURE`); [Assumptions log](#assumptions-log) |
+| Power per TRISO particle | About 112 mW on average, 150 mW in the hottest block | [BASELINE.md](BASELINE.md); `inventory.py` |
 | Shutdown margin, flooded | 3,379 +/- 75 pcm (worst arrangement and water density) | [Shutdown log](#shutdown-results-log-accidentspy); `results/accidents.csv` |
 | Shutdown margin, one rod pair stuck | 4,303 +/- 77 pcm (worst point in life, 167 days) | [Shutdown log](#shutdown-results-log-accidentspy) |
 | Shutdown margin, loss of coolant | 26,701 +/- 114 pcm | [Shutdown log](#shutdown-results-log-accidentspy) |

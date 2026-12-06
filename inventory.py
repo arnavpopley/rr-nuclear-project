@@ -114,6 +114,12 @@ def core_fuel_blocks():
     return core.count_columns()["fuel"] * p.FUEL_BLOCKS_PER_COLUMN
 
 
+def power_per_particle():
+    """Return the core-average power of one TRISO particle in W."""
+    return (p.THERMAL_POWER_MWT * 1.0e6
+            / (core_fuel_blocks() * particles_per_block()))
+
+
 def main():
     uranium, u235 = heavy_metal_per_block()
     n_blocks = core_fuel_blocks()
@@ -131,6 +137,8 @@ def main():
     print(f"Power per block:      {power_per_block:.0f} kW")
     print(f"Specific power:       "
           f"{p.THERMAL_POWER_MWT * 1e6 / (uranium * n_blocks):.1f} W/gU")
+    print(f"Power per particle:   {power_per_particle() * 1e3:.0f} mW "
+          f"(core average)")
 
 
 if __name__ == "__main__":
