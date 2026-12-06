@@ -309,7 +309,12 @@ ANS_DECAY_TABLE = (
     (4e6, 0.00166), (6e6, 0.00143), (8e6, 0.0013), (1e7, 0.00117),
     (2e7, 0.0009), (4e7, 0.0007))
 DECAY_HEAT_MARGIN = 1.10
-FUEL_TEMPERATURE_LIMIT_C = 1600.0  # [K89] p.iii, [AGR] p.29
+# Accident fuel temperature limit. [N] p.13 (checked in text): the
+# MHTGR-350 core was sized to keep "the SiC temperature below ~1 600 C
+# during a conduction cool-down event". Also [K89] p.iii and [AGR] p.29.
+# It is a limit on fission-product retention by the SiC layer, not a
+# melting point; the fuel owner confirms it for the chosen particle.
+FUEL_TEMPERATURE_LIMIT_C = 1600.0
 DLOFC_DAYS = 30.0  # simulated period
 RADIAL_CELL_SIZE = 1.0  # cm, finite-volume cell size in graphite
 
