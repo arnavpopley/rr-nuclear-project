@@ -130,7 +130,7 @@ def run_point(series, temperature, homogenised=False):
     run_dir = (Path("runs") / f"feedback_{series}_{temperature:g}_{mode}_"
                f"{p.MODEL_REVISION}{suffix()}")
     os.makedirs(run_dir, exist_ok=True)
-    statepoint = model.run(cwd=run_dir, output=False)
+    statepoint = checks.run_logged(model, run_dir)
     check = checks.check_statepoint(statepoint)
     with openmc.StatePoint(statepoint) as sp:
         k, sigma = sp.keff.nominal_value, sp.keff.std_dev

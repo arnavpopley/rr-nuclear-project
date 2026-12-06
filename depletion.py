@@ -322,7 +322,7 @@ def core_series(poison=True, steps=None):
         folder = RUN_ROOT / (f"depletion_core_{tag}_step{step}_"
                              f"{p.MODEL_REVISION}")
         os.makedirs(folder, exist_ok=True)
-        sp_path = model.run(cwd=folder, output=False)
+        sp_path = checks.run_logged(model, folder)
         row = checks.check_statepoint(sp_path)
         with open("results/run_checks.csv", "a", newline="") as f:
             csv.DictWriter(f, fieldnames=row.keys()).writerow(row)

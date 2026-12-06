@@ -27,6 +27,20 @@ import params as p
 ESTIMATORS = ("k-collision", "k-absorption", "k-tracklength")
 
 
+def run_logged(model, folder):
+    """Run OpenMC in folder, saving its batch-by-batch output there.
+
+    The output goes to openmc_output.txt in the run folder as it runs,
+    so a long run can be watched (tail -f) without filling the terminal
+    of a queued job. Returns the statepoint path.
+    """
+    import contextlib
+
+    log = Path(folder) / "openmc_output.txt"
+    with open(log, "w", buffering=1) as f, contextlib.redirect_stdout(f):
+        return model.run(cwd=folder, output=True)
+
+
 # --- Geometry -----------------------------------------------------------
 
 def sample_areas(geometry, half_width, z=0.0, n_points=200_000,

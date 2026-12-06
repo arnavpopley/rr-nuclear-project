@@ -93,7 +93,7 @@ def run_case(name, state, homogenised, tag=""):
         slug += f"_water{state.water_density:g}".replace(".", "p")
     run_dir = Path("runs") / f"accident_{slug}_{mode}_{p.MODEL_REVISION}"
     os.makedirs(run_dir, exist_ok=True)
-    statepoint = model.run(cwd=run_dir, output=False)
+    statepoint = checks.run_logged(model, run_dir)
     check = checks.check_statepoint(statepoint)
     with openmc.StatePoint(statepoint) as sp:
         k, sigma = sp.keff.nominal_value, sp.keff.std_dev

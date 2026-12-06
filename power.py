@@ -109,7 +109,7 @@ def run(label):
     add_tallies(model)
     folder = run_dir(label)
     os.makedirs(folder, exist_ok=True)
-    statepoint = model.run(cwd=folder, output=False)
+    statepoint = checks.run_logged(model, folder)
     row = checks.check_statepoint(statepoint)
     with open("results/run_checks.csv", "a", newline="") as f:
         csv.DictWriter(f, fieldnames=row.keys()).writerow(row)
