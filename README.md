@@ -242,6 +242,21 @@ the ratio estimate carries the block's 0.0015-0.002 sigma.)
   no leakage, and leakage grows as the spectrum hardens with less B-10.
   Lesson: use the direct series for the lifetime.
 
+Poison redesign scoping (homogenised fuel, explicit B4C particles,
+fresh block, `python depletion.py --poison --homogenised --bol --set
+...`; ran before D015 set the redesign aside, kept for if it returns):
+
+| B4C kernel radius | Packing | Block k-inf |
+|---|---|---|
+| no poison | | 1.64347 +/- 0.00152 |
+| 100 micrometres (r5) | 0.02 | 1.28988 +/- 0.00155 |
+| 150 micrometres | 0.02 / 0.03 / 0.04 | 1.24797 / 1.14530 / 1.07366 (+/- 0.002) |
+| 250 micrometres | 0.03 / 0.05 / 0.07 | 1.12637 / 0.99947 / 0.92101 (+/- 0.002) |
+
+Matching the r5 holddown needs below 2% packing of 150 micrometre
+kernels, or below 3% of 250 micrometre kernels. The homogenised
+depletion of the redesign was stopped (see lessons log).
+
 ## Power distribution results log (`power.py`)
 
 | Date | Case | Command | Result | Notes |
@@ -297,4 +312,5 @@ the ratio estimate carries the block's 0.0015-0.002 sigma.)
 | 2026-12-06 | D014 expected the r5 core to run out well before 60 MWd/kg, from the no-poison k-inf. With poison, the core k rises from day 10 and is still 1.091 at 200 days | The direct core series. Extended the run by restart (`--extend`) instead of rerunning from zero, as D014 allowed |
 | 2026-12-06 | The block-to-core ratio estimate was 1,690 pcm optimistic at 200 days against the direct core runs. Lifetime from the ratio would have been overstated | Running the direct core series alongside the cheap estimate. Lifetime is now taken from the direct series only |
 | 2026-12-06 | The first draft of the direct-minus-ratio column was worked out by hand and was wrong by up to 140 pcm | Recomputed in Python before commit. Derived numbers in the logs are computed, not done by hand |
+| 2026-12-06 | A queued scoping job (poison redesign) started on its own when the previous queue ended, so two OpenMC jobs ran together for about 5 minutes, against the one-job rule | Process list check. Stopped the redesign queue, which D015 had made unnecessary. Results are unaffected (fixed seeds, separate folders); only speed suffers. Queues now get checked for pending waits before a new job is launched |
 
