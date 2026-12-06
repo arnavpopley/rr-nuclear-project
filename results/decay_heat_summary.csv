@@ -1,10 +1,10 @@
 case,power_mwt,axial_peaking,peak_fuel_c,peak_time_h,vessel_peak_c,passes,energy_error
-reference,50.0,1.22,1278.9,8.1,383.0,True,6.0e-13
-unirradiated graphite,50.0,1.22,1074.4,2.5,396.6,True,6.0e-13
-graphite at 8e25 n/m2,50.0,1.22,1298.5,8.8,381.7,True,5.9e-13
-no decay heat margin,50.0,1.22,1225.4,7.3,371.1,True,6.5e-13
-"Way-Wigner, operating time",50.0,1.22,1223.3,10.0,380.3,True,6.4e-13
-axial peaking 1.6,50.0,1.6,1476.5,11.1,422.4,True,4.9e-13
-initial fuel zone 1100 C,50.0,1.22,1435.9,6.3,403.1,True,6.5e-13
-end-of-life power shape,50.0,1.22,1285.0,8.1,382.9,True,6.3e-13
-"power for 1600 C, reference",74.56,1.22,1600.0,,,,
+reference,50.0,1.22,1338.6,10.5,373.1,True,6.1e-13
+unirradiated graphite,50.0,1.22,1099.3,2.7,385.9,True,6.1e-13
+graphite at 8e25 n/m2,50.0,1.22,1361.6,11.3,371.9,True,6.4e-13
+no decay heat margin,50.0,1.22,1276.1,9.1,360.6,True,6.9e-13
+"Way-Wigner, operating time",50.0,1.22,1288.1,15.1,371.5,True,6.5e-13
+axial peaking 1.6,50.0,1.6,1578.6,18.0,413.7,True,5.2e-13
+initial fuel zone 1100 C,50.0,1.22,1489.5,8.0,389.2,True,6.5e-13
+end-of-life power shape,50.0,1.22,1344.3,10.3,373.0,True,6.4e-13
+"power for 1600 C, reference",66.87,1.22,1600.0,,,,

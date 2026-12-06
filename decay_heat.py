@@ -2,8 +2,9 @@
 forced cooling (DLOFC).
 
 No OpenMC. A 1D radial finite-volume conduction model of the core at the
-axial plane of peak power: central control column, fuel ring,
-replaceable and permanent graphite reflector, a radiating gap to the
+axial plane of peak power: central control column, two fuel rings, the
+ring of control columns, the replaceable and permanent graphite
+reflector, a radiating gap to the
 core barrel, the helium downcomer, the pressure vessel, and radiation
 from the vessel to an air-cooled RCCS at a fixed temperature. Graphite
 conductivity and specific heat depend on temperature. The helium is
@@ -183,10 +184,13 @@ def metal_zones(r_perm, inlet):
     ]
 
 
-# Radiation gaps follow zone 3 (permanent reflector to barrel) and zone
-# 4 (barrel to vessel, across the downcomer): (inner, outer) emissivity.
-GAPS = {3: (p.EMISSIVITY_GRAPHITE, p.EMISSIVITY_METAL),
-        4: (p.EMISSIVITY_METAL, p.EMISSIVITY_METAL)}
+# Radiation gaps, keyed by the name of the zone on their inner side:
+# permanent reflector to barrel, and barrel to vessel across the
+# downcomer. Values are (inner, outer) emissivity. Keyed by name, not
+# by position, so adding or splitting a zone cannot move a gap (lessons
+# log, 6 Dec).
+GAPS = {"permanent reflector": (p.EMISSIVITY_GRAPHITE, p.EMISSIVITY_METAL),
+        "core barrel": (p.EMISSIVITY_METAL, p.EMISSIVITY_METAL)}
 
 
 def our_core(name="reference", fluence=p.GRAPHITE_FLUENCE,
@@ -205,6 +209,13 @@ def our_core(name="reference", fluence=p.GRAPHITE_FLUENCE,
     r_fuel = hexagon_equivalent_radius(1 + counts["fuel"])
     ring1 = sum(1 for ring, _ in core.column_sites("fuel") if ring == 1)
     r_ring1 = hexagon_equivalent_radius(1 + ring1)
+    # First ring of columns outside the fuel: control columns at some
+    # or all of its sites (all 18 since D009), reflector at the rest.
+    outer_ring = max(p.CORE_FUEL_RINGS) + 1
+    n_outer = 6 * outer_ring
+    control_share = sum(1 for ring, _ in core.column_sites("control")
+                        if ring == outer_ring) / n_outer
+    r_ctrl = hexagon_equivalent_radius(1 + counts["fuel"] + n_outer)
     r_repl = hexagon_equivalent_radius(sum(counts.values()))
     r_perm = p.CORE_OUTER_RADIUS / 100
 
@@ -233,7 +244,14 @@ def our_core(name="reference", fluence=p.GRAPHITE_FLUENCE,
         graphite_zone("fuel ring 2", r_ring1, r_fuel,
                       h451(p.BLOCK_CONDUCTIVITY_FACTOR), fuel_density,
                       fuel_k, heated=ring_power[1]),
-        graphite_zone("replaceable reflector", r_fuel, r_repl, h451(1.0),
+        # The ring of control columns: holes cut its conductivity and
+        # its heat capacity, in proportion to the share of its sites
+        # that are control columns.
+        graphite_zone("control ring", r_fuel, r_ctrl,
+                      h451(1 - control_share * (1 - control_factor)),
+                      density * (1 - control_share * hole_fraction),
+                      0.5 * (fuel_k + inlet)),
+        graphite_zone("replaceable reflector", r_ctrl, r_repl, h451(1.0),
                       density, 0.5 * (fuel_k + inlet)),
         graphite_zone("permanent reflector", r_repl, r_perm,
                       grade2020_conductivity, density, inlet),
@@ -342,8 +360,9 @@ def solve(case, fixed_rccs_surface=None):
             half_in = math.log(r_hi[j] / r_c[j]) / (2 * math.pi * k[j])
             half_out = (math.log(r_c[j + 1] / r_lo[j + 1])
                         / (2 * math.pi * k[j + 1]))
-            if owner[j] != owner[j + 1] and owner[j] in case.gaps:
-                eff = gap_emissivity(*case.gaps[owner[j]], r_hi[j],
+            inner = zones[owner[j]].name
+            if owner[j] != owner[j + 1] and inner in case.gaps:
+                eff = gap_emissivity(*case.gaps[inner], r_hi[j],
                                      r_lo[j + 1])
                 ta, tb = t[j], t[j + 1]
                 h = SIGMA * eff * (ta ** 2 + tb ** 2) * (ta + tb)

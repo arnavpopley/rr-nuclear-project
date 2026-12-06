@@ -85,3 +85,44 @@ def test_ring_power_mean_is_one():
     n2 = len(sites) - n1
     mean = (n1 * p.RING_POWER[0] + n2 * p.RING_POWER[1]) / (n1 + n2)
     assert abs(mean - 1.0) < 1e-3
+
+
+def test_radiation_gaps_sit_at_the_barrel_and_the_vessel():
+    """The two radiation gaps are the physical gaps: permanent reflector
+    to barrel and barrel to vessel, in both models. Guards against a
+    gap moving when zones are added (lessons log, 6 Dec)."""
+    import params as p
+
+    for case in (dh.our_core(), dh.mhtgr_core(1.0)):
+        names = [z.name for z in case.zones]
+        assert set(case.gaps) <= set(names)
+        gapped = []
+        for inner, outer in zip(case.zones, case.zones[1:]):
+            if inner.name in case.gaps:
+                gapped.append((inner.name, outer.name))
+                # A radiation gap spans a real distance.
+                assert outer.r_in > inner.r_out
+            else:
+                # Zones in contact share a radius.
+                assert outer.r_in == pytest.approx(inner.r_out)
+        assert gapped == [("permanent reflector", "core barrel"),
+                          ("core barrel", "vessel")]
+        barrel = case.zones[names.index("core barrel")]
+        vessel = case.zones[names.index("vessel")]
+        assert vessel.r_in - barrel.r_out == pytest.approx(
+            p.DOWNCOMER_WIDTH / 100)
+
+
+def test_control_ring_has_holes():
+    """The ring of control columns conducts and stores less heat than
+    solid graphite, like the central control column."""
+    case = dh.our_core()
+    zones = {z.name: z for z in case.zones}
+    ring, solid = zones["control ring"], zones["replaceable reflector"]
+    centre = zones["control column"]
+    t = 1000.0
+    assert ring.conductivity(t) < solid.conductivity(t)
+    assert ring.rho_cp(t) < solid.rho_cp(t)
+    # All 18 sites are control columns (D009), so it matches the centre.
+    assert ring.conductivity(t) == pytest.approx(centre.conductivity(t))
+    assert ring.rho_cp(t) == pytest.approx(centre.rho_cp(t))
