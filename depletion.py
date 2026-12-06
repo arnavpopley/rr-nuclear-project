@@ -88,17 +88,21 @@ def run_dir(poison):
     return RUN_ROOT / f"depletion_{tag}_{p.MODEL_REVISION}{VARIANT}"
 
 
-def results_file(poison):
-    """Return the results file holding the longest burn-up history.
+def results_file(poison, step=None):
+    """Return the results file that holds a step (default: the last).
 
-    An extension run (`--extend`) restarts from the end of the main run
-    and writes the whole history, earlier steps included, to its own
-    file; use it when it exists.
+    An extension run (`--extend`) restarts from the end of the main run.
+    Its file repeats the main run's last step and holds the new steps
+    after it; the earlier slots are empty placeholders, so steps up to
+    the end of the main run come from the main file.
     """
+    main = run_dir(poison) / "depletion_results.h5"
     extended = run_dir(poison) / "extend" / "depletion_results.h5"
-    if extended.exists():
-        return extended
-    return run_dir(poison) / "depletion_results.h5"
+    if not extended.exists():
+        return main
+    if step is not None and step < len(openmc.deplete.Results(main)):
+        return main
+    return extended
 
 
 def bol(poison=False, homogenised=False):
@@ -161,9 +165,18 @@ def extend(poison=True):
 
 
 def load(poison=False):
-    """Return time (d), burn-up (MWd/kg), k and sigma for a run."""
-    results = openmc.deplete.Results(results_file(poison))
-    days, keff = results.get_keff(time_units="d")
+    """Return time (d), burn-up (MWd/kg), k and sigma for a run.
+
+    Joins the main run and its extension, if there is one.
+    """
+    main = run_dir(poison) / "depletion_results.h5"
+    days, keff = openmc.deplete.Results(main).get_keff(time_units="d")
+    last = results_file(poison)
+    if last != main:
+        more_days, more_keff = openmc.deplete.Results(last).get_keff(
+            time_units="d")
+        days = np.concatenate([days, more_days[len(days):]])
+        keff = np.concatenate([keff, more_keff[len(keff):]])
     burnup = days * specific_power() / 1e3  # W/g x d = kWd/kg -> MWd/kg
     return days, burnup, keff[:, 0], keff[:, 1]
 
@@ -219,7 +232,7 @@ def summarise(cases=(False, True)):
 
     fig, ax = plt.subplots(figsize=(7, 4))
     for poison in cases:
-        if not results_file(poison).exists():
+        if not (run_dir(poison) / "depletion_results.h5").exists():
             continue
         tag = "with poison" if poison else "no poison"
         days, burnup, k, s = load(poison)

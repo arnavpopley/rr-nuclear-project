@@ -335,7 +335,8 @@ def burnt_materials(step, poison):
     import depletion  # imported here: depletion imports this module
 
     folder = depletion.run_dir(poison)
-    results = openmc.deplete.Results(depletion.results_file(poison))
+    results = openmc.deplete.Results(
+        depletion.results_file(poison, step))
     mats = results.export_to_materials(
         step, path=str(folder / "materials.xml"))
     names = block_module.depletable_volumes(poison)
